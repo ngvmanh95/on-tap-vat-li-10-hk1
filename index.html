@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <!-- KaTeX for crisp math/physics formulas -->
+  <!-- KaTeX -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
@@ -23,11 +23,11 @@
     }
     .btn-3d {
       transition: all 0.12s ease;
-      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.14);
     }
     .btn-3d:active {
       transform: translateY(3px);
-      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.14);
     }
     .card-pop {
       transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -53,7 +53,9 @@
     .animate-shake {
       animation: shake 0.35s ease;
     }
-    .katex { font-size: 1.05em; }
+    .katex {
+      font-size: 1.04em;
+    }
     #confetti-canvas {
       position: fixed;
       inset: 0;
@@ -65,11 +67,11 @@
   </style>
 </head>
 <body class="text-slate-800 antialiased selection:bg-indigo-200">
-  <!-- Canvas Pháo hoa -->
+  <!-- Canvas hiệu ứng pháo hoa -->
   <canvas id="confetti-canvas"></canvas>
 
   <!-- Header cố định -->
-  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-indigo-100 shadow-sm">
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-indigo-100 shadow-sm">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <button onclick="goHome()" class="flex items-center gap-2.5 text-left group">
         <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-black text-lg shadow-md group-hover:scale-105 transition">
@@ -82,19 +84,18 @@
       </button>
 
       <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Nút Nộp điểm / BXH nhanh -->
         <button onclick="openLeaderboard()" class="flex items-center gap-1 bg-amber-500 hover:bg-amber-600 text-white px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-bold shadow-sm transition">
-          <span>🏆</span> <span class="hidden sm:inline">Nộp điểm / BXH</span>
+          <span>📤</span>
+          <span class="hidden sm:inline">Nộp điểm / BXH</span>
         </button>
-        <!-- XP -->
         <div class="hidden sm:flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-700 px-3 py-1.5 rounded-full text-xs font-bold">
-          <span>⚡</span> <span id="hdr-xp">0</span> XP
+          <span>⚡</span>
+          <span id="hdr-xp">0</span> XP
         </div>
-        <!-- Combo -->
         <div class="flex items-center gap-1 bg-orange-50 border border-orange-200 text-orange-600 px-2.5 py-1.5 rounded-full text-xs font-bold">
-          <span>🔥</span> <span id="hdr-streak">0</span>
+          <span>🔥</span>
+          <span id="hdr-streak">0</span>
         </div>
-        <!-- Sound Toggle -->
         <button id="sound-btn" onclick="toggleSound()" title="Bật/Tắt âm thanh" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-indigo-100 text-slate-700 flex items-center justify-center transition text-base">
           🔊
         </button>
@@ -102,37 +103,51 @@
     </div>
   </header>
 
-  <!-- Khung nội dung chính -->
+  <!-- Nội dung chính -->
   <main id="app" class="max-w-5xl mx-auto px-4 py-6 pb-16"></main>
 
-  <!-- Modal Thông báo / Xác nhận tùy chỉnh (Không dùng alert/confirm) -->
-  <div id="custom-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+  <!-- Modal tùy chỉnh (không dùng alert/confirm) -->
+  <div id="custom-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl animate-pop text-center">
       <div id="modal-icon" class="text-4xl mb-3">🏆</div>
       <h3 id="modal-title" class="text-xl font-extrabold text-slate-900 mb-2">Thông báo</h3>
       <p id="modal-msg" class="text-slate-600 text-sm mb-5 leading-relaxed"></p>
-      <div id="modal-actions" class="flex gap-2 justify-center"></div>
+      <div id="modal-actions" class="flex gap-2 justify-center flex-wrap"></div>
     </div>
   </div>
 
+  <!-- Toàn bộ JavaScript gói gọn trong đúng 1 thẻ script -->
   <script>
-    // =========================================================================
-    // 1. HỆ THỐNG ÂM THANH WEB AUDIO API (Không cần file mp3 ngoài)
-    // =========================================================================
     const LEADERBOARD_API_URL = 'https://script.google.com/macros/s/AKfycbxgQjHfwxA_AzrLnyngrAV-VJ771E_MGGTOkIe6hUYnmQpiF-41e8mpkIZPmRfbNmQ2/exec';
+
+    // =========================================================================
+    // 1. ÂM THANH WEB AUDIO API
+    // =========================================================================
     let soundEnabled = localStorage.getItem('vl10_sound') !== 'false';
     let audioCtx = null;
 
     function getAudioCtx() {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) {
+          audioCtx = new Ctx();
+        }
+      }
       return audioCtx;
     }
 
     function playSound(type, pitch = 0) {
-      if (!soundEnabled) return;
+      if (!soundEnabled) {
+        return;
+      }
       try {
         const ctx = getAudioCtx();
-        if (ctx.state === 'suspended') ctx.resume();
+        if (!ctx) {
+          return;
+        }
+        if (ctx.state === 'suspended') {
+          ctx.resume();
+        }
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.connect(gain);
@@ -145,7 +160,8 @@
           osc.frequency.exponentialRampToValueAtTime(660, now + 0.05);
           gain.gain.setValueAtTime(0.08, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-          osc.start(now); osc.stop(now + 0.06);
+          osc.start(now);
+          osc.stop(now + 0.06);
         } else if (type === 'correct') {
           osc.type = 'triangle';
           const base = 523.25 + Math.min(pitch, 6) * 45;
@@ -153,24 +169,29 @@
           osc.frequency.setValueAtTime(base * 1.25, now + 0.08);
           gain.gain.setValueAtTime(0.14, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-          osc.start(now); osc.stop(now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
         } else if (type === 'wrong') {
           osc.type = 'sawtooth';
           osc.frequency.setValueAtTime(220, now);
           osc.frequency.exponentialRampToValueAtTime(140, now + 0.2);
           gain.gain.setValueAtTime(0.1, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-          osc.start(now); osc.stop(now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.22);
         } else if (type === 'win') {
-          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((f, i) => {
             const o = ctx.createOscillator();
             const g = ctx.createGain();
             o.type = 'triangle';
-            o.connect(g); g.connect(ctx.destination);
+            o.connect(g);
+            g.connect(ctx.destination);
             o.frequency.setValueAtTime(f, now + i * 0.09);
             g.gain.setValueAtTime(0.12, now + i * 0.09);
             g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.35);
-            o.start(now + i * 0.09); o.stop(now + i * 0.09 + 0.35);
+            o.start(now + i * 0.09);
+            o.stop(now + i * 0.09 + 0.35);
           });
         }
       } catch (e) {}
@@ -179,16 +200,23 @@
     function toggleSound() {
       soundEnabled = !soundEnabled;
       localStorage.setItem('vl10_sound', String(soundEnabled));
-      document.getElementById('sound-btn').textContent = soundEnabled ? '🔊' : '🔇';
-      if (soundEnabled) playSound('click');
+      const btn = document.getElementById('sound-btn');
+      if (btn) {
+        btn.textContent = soundEnabled ? '🔊' : '🔇';
+      }
+      if (soundEnabled) {
+        playSound('click');
+      }
     }
 
     // =========================================================================
-    // 2. PHÁO HOA CONFETTI & TIỆN ÍCH CHUNG
+    // 2. HIỆU ỨNG CONFETTI & TIỆN ÍCH CHUNG
     // =========================================================================
     function launchConfetti() {
       const canvas = document.getElementById('confetti-canvas');
-      if (!canvas) return;
+      if (!canvas) {
+        return;
+      }
       const ctx = canvas.getContext('2d');
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
@@ -217,25 +245,58 @@
           ctx.restore();
         });
         frame++;
-        if (frame < 130) requestAnimationFrame(draw);
-        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (frame < 130) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
       }
       draw();
     }
 
     function shuffle(arr) {
-      const a = [...arr];
+      const a = arr.slice();
       for (let i = a.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
+        const tmp = a[i];
+        a[i] = a[j];
+        a[j] = tmp;
       }
       return a;
     }
 
-    function renderMath(el = document.getElementById('app')) {
-      if (window.renderMathInElement && el) {
+    function randPick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function pickRandom(arr, count) {
+      return shuffle(arr).slice(0, Math.min(count, arr.length));
+    }
+
+    function parseNum(v) {
+      if (v === null || v === undefined) {
+        return NaN;
+      }
+      const s = String(v).trim().replace(',', '.');
+      if (!s) {
+        return NaN;
+      }
+      return Number(s);
+    }
+
+    function fmtNum(n, digits = 1) {
+      if (typeof n !== 'number' || isNaN(n)) {
+        return String(n);
+      }
+      const r = Number(n.toFixed(digits));
+      return String(r).replace('.', ',');
+    }
+
+    function renderMath(el) {
+      const target = el || document.getElementById('app');
+      if (window.renderMathInElement && target) {
         try {
-          window.renderMathInElement(el, {
+          window.renderMathInElement(target, {
             delimiters: [
               { left: '$$', right: '$$', display: true },
               { left: '$', right: '$', display: false }
@@ -246,21 +307,24 @@
       }
     }
 
-    function showModal(icon, title, msg, actions = [{ text: 'Đóng' }]) {
+    function showModal(icon, title, msg, actions) {
       const m = document.getElementById('custom-modal');
       document.getElementById('modal-icon').textContent = icon;
       document.getElementById('modal-title').textContent = title;
       document.getElementById('modal-msg').textContent = msg;
       const box = document.getElementById('modal-actions');
       box.innerHTML = '';
-      actions.forEach(act => {
+      const list = actions || [{ text: 'Đóng' }];
+      list.forEach(act => {
         const b = document.createElement('button');
         b.className = act.cls || 'btn-3d px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm';
         b.textContent = act.text;
-        b.onclick = () => {
+        b.onclick = function () {
           m.classList.add('hidden');
           m.classList.remove('flex');
-          if (act.onClick) act.onClick();
+          if (act.onClick) {
+            act.onClick();
+          }
         };
         box.appendChild(b);
       });
@@ -269,51 +333,71 @@
     }
 
     // =========================================================================
-    // 3. QUẢN LÝ TRẠNG THÁI (LOCALSTORAGE)
+    // 3. QUẢN LÝ TIẾN ĐỘ (LOCALSTORAGE)
     // =========================================================================
-    const defaultState = { xp: 0, streak: 0, bestStreak: 0, mastered: [], wrongBox: [] };
+    const defaultState = {
+      xp: 0,
+      streak: 0,
+      bestStreak: 0,
+      mastered: [],
+      wrongBox: []
+    };
+
     let state = loadState();
 
     function loadState() {
       try {
-        const raw = localStorage.getItem('vl10_state_v1');
-        return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
+        const raw = localStorage.getItem('vl10_state_v2');
+        if (!raw) {
+          return { xp: 0, streak: 0, bestStreak: 0, mastered: [], wrongBox: [] };
+        }
+        return Object.assign({}, defaultState, JSON.parse(raw));
       } catch (e) {
-        return { ...defaultState };
+        return { xp: 0, streak: 0, bestStreak: 0, mastered: [], wrongBox: [] };
       }
     }
 
     function saveState() {
-      localStorage.setItem('vl10_state_v1', JSON.stringify(state));
+      localStorage.setItem('vl10_state_v2', JSON.stringify(state));
       updateHeader();
     }
 
     function updateHeader() {
       const xpEl = document.getElementById('hdr-xp');
       const stEl = document.getElementById('hdr-streak');
-      if (xpEl) xpEl.textContent = state.xp;
-      if (stEl) stEl.textContent = state.streak;
+      if (xpEl) {
+        xpEl.textContent = state.xp;
+      }
+      if (stEl) {
+        stEl.textContent = state.streak;
+      }
     }
 
     function recordAnswer(id, isCorrect) {
       if (isCorrect) {
-        state.streak++;
-        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+        state.streak += 1;
+        if (state.streak > state.bestStreak) {
+          state.bestStreak = state.streak;
+        }
         const mult = state.streak >= 8 ? 3 : (state.streak >= 4 ? 2 : 1);
         state.xp += 10 * mult;
-        if (!state.mastered.includes(id)) state.mastered.push(id);
+        if (!state.mastered.includes(id)) {
+          state.mastered.push(id);
+        }
         state.wrongBox = state.wrongBox.filter(x => x !== id);
         playSound('correct', state.streak);
       } else {
         state.streak = 0;
-        if (!state.wrongBox.includes(id)) state.wrongBox.push(id);
+        if (!state.wrongBox.includes(id)) {
+          state.wrongBox.push(id);
+        }
         playSound('wrong');
       }
       saveState();
     }
 
     // =========================================================================
-    // 4. DỮ LIỆU CÂU HỎI ĐỀ CƯƠNG HK1 VẬT LÍ 10
+    // 4. HÌNH MINH HỌA SVG
     // =========================================================================
     const dtGraphSvg = `
       <div class="my-4 p-3 bg-slate-50 rounded-2xl border border-slate-200 flex justify-center">
@@ -321,7 +405,7 @@
           <line x1="45" y1="155" x2="340" y2="155" stroke="#334155" stroke-width="2" />
           <line x1="45" y1="155" x2="45" y2="15" stroke="#334155" stroke-width="2" />
           <text x="330" y="175" font-size="11" font-weight="700" fill="#334155">t (s)</text>
-          <text x="15" y="20" font-size="11" font-weight="700" fill="#334155">d (m)</text>
+          <text x="12" y="20" font-size="11" font-weight="700" fill="#334155">d (m)</text>
           <line x1="45" y1="35" x2="115" y2="35" stroke="#94a3b8" stroke-dasharray="4 3" />
           <line x1="115" y1="35" x2="115" y2="155" stroke="#94a3b8" stroke-dasharray="4 3" />
           <line x1="220" y1="35" x2="220" y2="155" stroke="#94a3b8" stroke-dasharray="4 3" />
@@ -329,10 +413,10 @@
           <circle cx="115" cy="35" r="4.5" fill="#1e3a8a" />
           <circle cx="220" cy="35" r="4.5" fill="#ea580c" />
           <circle cx="325" cy="155" r="4.5" fill="#dc2626" />
-          <text x="20" y="39" font-size="10" font-weight="600" fill="#475569">150</text>
-          <text x="20" y="79" font-size="10" font-weight="600" fill="#475569">100</text>
-          <text x="25" y="119" font-size="10" font-weight="600" fill="#475569">50</text>
-          <text x="33" y="169" font-size="10" font-weight="600" fill="#475569">0</text>
+          <text x="18" y="39" font-size="10" font-weight="600" fill="#475569">150</text>
+          <text x="18" y="79" font-size="10" font-weight="600" fill="#475569">100</text>
+          <text x="24" y="119" font-size="10" font-weight="600" fill="#475569">50</text>
+          <text x="32" y="169" font-size="10" font-weight="600" fill="#475569">0</text>
           <text x="108" y="170" font-size="10" font-weight="600" fill="#475569">10</text>
           <text x="213" y="170" font-size="10" font-weight="600" fill="#475569">25</text>
           <text x="318" y="170" font-size="10" font-weight="600" fill="#475569">40</text>
@@ -343,15 +427,46 @@
       </div>
     `;
 
+    const forceRightSvg = `
+      <div class="my-3 p-3 bg-indigo-50/50 rounded-2xl border border-indigo-100 flex justify-center">
+        <svg viewBox="0 0 260 150" class="w-full max-w-xs h-auto">
+          <defs>
+            <marker id="arrB" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L8,3 z" fill="#2563eb" />
+            </marker>
+            <marker id="arrO" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L8,3 z" fill="#ea580c" />
+            </marker>
+            <marker id="arrR" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L8,3 z" fill="#dc2626" />
+            </marker>
+          </defs>
+          <line x1="45" y1="120" x2="210" y2="120" stroke="#2563eb" stroke-width="3" marker-end="url(#arrB)" />
+          <line x1="45" y1="120" x2="45" y2="25" stroke="#ea580c" stroke-width="3" marker-end="url(#arrO)" />
+          <line x1="45" y1="25" x2="210" y2="25" stroke="#94a3b8" stroke-dasharray="4 3" />
+          <line x1="210" y1="120" x2="210" y2="25" stroke="#94a3b8" stroke-dasharray="4 3" />
+          <line x1="45" y1="120" x2="207" y2="27" stroke="#dc2626" stroke-width="3.2" marker-end="url(#arrR)" />
+          <circle cx="45" cy="120" r="4" fill="#0f172a" />
+          <rect x="45" y="108" width="12" height="12" fill="none" stroke="#475569" stroke-width="1.5" />
+          <text x="120" y="140" font-size="12" font-weight="800" fill="#2563eb">F₁</text>
+          <text x="20" y="75" font-size="12" font-weight="800" fill="#ea580c">F₂</text>
+          <text x="115" y="65" font-size="12" font-weight="800" fill="#dc2626">F</text>
+        </svg>
+      </div>
+    `;
+
+    // =========================================================================
+    // 5. DỮ LIỆU ĐỀ CƯƠNG (50 TNKQ, 5 Đ/S, 10 TLN, 12 TỰ LUẬN)
+    // =========================================================================
     const MCQ_QUESTIONS = [
       { id: 'm1', topic: 'kinematics', tag: 'Câu 1 · B1 - NB', q: 'Đối tượng nghiên cứu chủ yếu của Vật lí học là', opts: ['sự phát triển và tiến hóa của các loài sinh vật.', 'các dạng vận động của vật chất và năng lượng.', 'quá trình biến đổi chất qua các phản ứng hóa học.', 'sự phân bố địa hình và khí hậu trên Trái Đất.'], ans: 1, exp: 'Vật lí nghiên cứu các dạng vận động của vật chất (chất, trường) và năng lượng.' },
-      { id: 'm2', topic: 'kinematics', tag: 'Câu 2 · B2 - NB', q: 'Khi làm việc với các thiết bị điện trong phòng thực hành Vật lí, thao tác nào sau đây là đúng quy tắc an toàn?', opts: ['Dùng tay ướt cắm trực tiếp phích điện vào ổ cắm.', 'Vặn núm điều chỉnh máy biến áp về mức điện áp thấp nhất trước khi bật nguồn.', 'Dùng nước thường dội trực tiếp vào thiết bị điện đang chập cháy.', 'Rút phích cắm điện bằng cách cầm dây dẫn giật mạnh.'], ans: 1, exp: 'Luôn vặn núm máy biến áp về mức thấp nhất trước khi cấp nguồn để đảm bảo an toàn.' },
-      { id: 'm3', topic: 'kinematics', tag: 'Câu 3 · B3 - NB', q: 'Trong các phép đo dưới đây tại phòng thí nghiệm, phép đo nào là phép đo trực tiếp?', opts: ['Đo khối lượng của một vật bằng cân điện tử.', 'Đo tốc độ trung bình qua công thức $v = s/t$.', 'Đo gia tốc rơi tự do qua công thức $g = 2h/t^2$.', 'Đo khối lượng riêng qua công thức $\\rho = m/V$.'], ans: 0, exp: 'Đo trực tiếp là đọc thẳng giá trị trên dụng cụ đo (cân, thước, đồng hồ).' },
-      { id: 'm4', topic: 'kinematics', tag: 'Câu 4 · B3 - NB', q: 'Khi đo nhiều lần một đại lượng $A$, ta thu được giá trị trung bình $\\overline{A}$ và sai số tuyệt đối là $\\Delta A$. Cách ghi kết quả đo đúng là', opts: ['$A = \\overline{A} + \\Delta A$', '$A = \\overline{A} \\pm \\Delta A$', '$A = \\Delta A \\pm \\overline{A}$', '$A = \\overline{A} \\cdot \\Delta A$'], ans: 1, exp: 'Quy tắc ghi kết quả đo: $A = \\overline{A} \\pm \\Delta A$.' },
-      { id: 'm5', topic: 'kinematics', tag: 'Câu 5 · B4 - NB', q: 'Đại lượng vectơ nối từ vị trí đầu đến vị trí cuối của một vật chuyển động, cho biết độ dài và hướng của sự thay đổi vị trí được gọi là', opts: ['quãng đường đi được.', 'tốc độ trung bình.', 'độ dịch chuyển.', 'quỹ đạo chuyển động.'], ans: 2, exp: 'Độ dịch chuyển $\\vec{d}$ là vectơ nối từ vị trí đầu đến vị trí cuối.' },
+      { id: 'm2', topic: 'kinematics', tag: 'Câu 2 · B2 - NB', q: 'Khi làm việc với các thiết bị điện trong phòng thực hành Vật lí, thao tác nào sau đây là đúng quy tắc an toàn?', opts: ['Dùng tay ướt cắm trực tiếp phích điện vào ổ cắm.', 'Vặn núm điều chỉnh máy biến áp về mức điện áp thấp nhất trước khi bật nguồn.', 'Dùng nước thường dội trực tiếp vào thiết bị điện đang chập cháy.', 'Rút phích cắm điện bằng cách cầm dây dẫn giật mạnh.'], ans: 1, exp: 'Luôn vặn núm máy biến áp về mức thấp nhất trước khi bật nguồn.' },
+      { id: 'm3', topic: 'kinematics', tag: 'Câu 3 · B3 - NB', q: 'Trong các phép đo dưới đây tại phòng thí nghiệm, phép đo nào là phép đo trực tiếp?', opts: ['Đo khối lượng của một vật bằng cân điện tử.', 'Đo tốc độ trung bình qua công thức $v = s/t$.', 'Đo gia tốc rơi tự do qua công thức $g = 2h/t^2$.', 'Đo khối lượng riêng qua công thức $\\rho = m/V$.'], ans: 0, exp: 'Phép đo trực tiếp là đọc thẳng giá trị trên dụng cụ đo (cân, thước, đồng hồ).' },
+      { id: 'm4', topic: 'kinematics', tag: 'Câu 4 · B3 - NB', q: 'Khi đo nhiều lần một đại lượng $A$, ta thu được giá trị trung bình $\\overline{A}$ và sai số tuyệt đối của phép đo là $\\Delta A$. Cách ghi kết quả đo đúng là', opts: ['$A = \\overline{A} + \\Delta A$', '$A = \\overline{A} \\pm \\Delta A$', '$A = \\Delta A \\pm \\overline{A}$', '$A = \\overline{A} \\cdot \\Delta A$'], ans: 1, exp: 'Cách ghi kết quả đo đúng là $A = \\overline{A} \\pm \\Delta A$.' },
+      { id: 'm5', topic: 'kinematics', tag: 'Câu 5 · B4 - NB', q: 'Đại lượng vectơ nối từ vị trí đầu đến vị trí cuối của một vật chuyển động, cho biết độ dài và hướng của sự thay đổi vị trí được gọi là', opts: ['quãng đường đi được.', 'tốc độ trung bình.', 'độ dịch chuyển.', 'quỹ đạo chuyển động.'], ans: 2, exp: 'Độ dịch chuyển $\\vec{d}$ là đại lượng vectơ nối từ vị trí đầu đến vị trí cuối.' },
       { id: 'm6', topic: 'kinematics', tag: 'Câu 6 · B5 - TH', q: 'Một ca nô chạy xuôi dòng nước từ bến A đến bến B. Biết tốc độ của ca nô so với nước là $20\\text{ km/h}$ và tốc độ dòng nước so với bờ là $4\\text{ km/h}$. Tốc độ của ca nô so với bờ sông là', opts: ['$16\\text{ km/h}$', '$20\\text{ km/h}$', '$24\\text{ km/h}$', '$5\\text{ km/h}$'], ans: 2, exp: 'Xuôi dòng (cùng chiều): $v_{13} = v_{12} + v_{23} = 20 + 4 = 24\\text{ km/h}$.' },
       { id: 'm7', topic: 'kinematics', tag: 'Câu 7 · B7 - NB', q: 'Trên đồ thị độ dịch chuyển – thời gian ($d-t$) của chuyển động thẳng, độ dốc của đường biểu diễn cho biết giá trị của', opts: ['gia tốc chuyển động.', 'vận tốc của vật.', 'thời gian chuyển động.', 'khối lượng của vật.'], ans: 1, exp: 'Độ dốc đồ thị $d-t$ là $v = \\frac{\\Delta d}{\\Delta t}$.' },
-      { id: 'm8', topic: 'kinematics', tag: 'Câu 8 · B7 - TH', q: 'Một xe tự hành di chuyển trên đường thẳng có đồ thị độ dịch chuyển – thời gian ($d-t$) như hình vẽ. Vận tốc của xe trong giai đoạn từ $t = 0$ đến $t = 10\\text{ s}$ là', extraHtml: dtGraphSvg, opts: ['$15\\text{ m/s}$', '$10\\text{ m/s}$', '$0\\text{ m/s}$', '$-10\\text{ m/s}$'], ans: 0, exp: 'Trong 10 s đầu: $v = \\frac{150 - 0}{10 - 0} = 15\\text{ m/s}$.' },
+      { id: 'm8', topic: 'kinematics', tag: 'Câu 8 · B7 - TH', q: 'Một xe tự hành di chuyển trên đường thẳng có đồ thị độ dịch chuyển – thời gian ($d-t$) như hình vẽ. Vận tốc của xe trong giai đoạn từ $t = 0$ đến $t = 10\\text{ s}$ là', extraHtml: dtGraphSvg, opts: ['$15\\text{ m/s}$', '$10\\text{ m/s}$', '$0\\text{ m/s}$', '$-10\\text{ m/s}$'], ans: 0, exp: 'Từ $t = 0$ đến $t = 10\\text{ s}$: $v = \\frac{150 - 0}{10 - 0} = 15\\text{ m/s}$.' },
       { id: 'm9', topic: 'kinematics', tag: 'Câu 9 · B8 - NB', q: 'Đại lượng vật lí đặc trưng cho sự thay đổi nhanh hay chậm của vận tốc theo thời gian được gọi là', opts: ['độ dịch chuyển.', 'tốc độ tức thời.', 'gia tốc.', 'quán tính.'], ans: 2, exp: 'Gia tốc $a = \\frac{\\Delta v}{\\Delta t}$ đặc trưng cho sự thay đổi nhanh hay chậm của vận tốc.' },
       { id: 'm10', topic: 'kinematics', tag: 'Câu 10 · B8 - NB', q: 'Trong hệ đơn vị đo lường quốc tế SI, đơn vị của gia tốc là', opts: ['$\\text{m/s}$', '$\\text{km/h}$', '$\\text{m/s}^2$', '$\\text{N}\\cdot\\text{s}$'], ans: 2, exp: 'Đơn vị SI của gia tốc là $\\text{m/s}^2$.' },
       { id: 'm11', topic: 'kinematics', tag: 'Câu 11 · B9 - NB', q: 'Trong chuyển động thẳng chậm dần đều, vectơ gia tốc $\\vec{a}$ và vectơ vận tốc $\\vec{v}$ luôn', opts: ['cùng phương, cùng chiều ($a\\cdot v > 0$).', 'cùng phương, ngược chiều ($a\\cdot v < 0$).', 'vuông góc với nhau.', 'có độ lớn bằng không.'], ans: 1, exp: 'Chậm dần đều thì $\\vec{a}$ ngược chiều $\\vec{v}$ nên $a \\cdot v < 0$.' },
@@ -366,7 +481,7 @@
       { id: 'm20', topic: 'projectile', tag: 'Câu 20 · B12 - TH', q: 'Từ cùng một độ cao $h$, đồng thời thả rơi tự do viên bi A và ném ngang viên bi B với vận tốc đầu $v_0$. Bỏ qua sức cản không khí. Kết luận đúng là', opts: ['Viên bi A chạm đất trước viên bi B.', 'Viên bi B chạm đất trước viên bi A.', 'Hai viên bi A và B chạm đất cùng một lúc.', 'Viên bi nào nặng hơn sẽ chạm đất trước.'], ans: 2, exp: 'Thời gian rơi chỉ phụ thuộc vào $h$, nên hai bi chạm đất cùng lúc.' },
       { id: 'm21', topic: 'projectile', tag: 'Câu 21 · B12 - TH', q: 'Một quả bóng được ném ngang từ độ cao $h = 5\\text{ m}$ với vận tốc ban đầu $v_0 = 10\\text{ m/s}$ ($g = 10\\text{ m/s}^2$). Thời gian rơi và tầm bay xa $L$ lần lượt là', opts: ['$1\\text{ s}$ và $10\\text{ m}$.', '$1\\text{ s}$ và $5\\text{ m}$.', '$2\\text{ s}$ và $20\\text{ m}$.', '$0,5\\text{ s}$ và $5\\text{ m}$.'], ans: 0, exp: '$t = \\sqrt{10/10} = 1\\text{ s}$; $L = v_0 t = 10 \\cdot 1 = 10\\text{ m}$.' },
       { id: 'm22', topic: 'projectile', tag: 'Câu 22 · B12 - VD', q: 'Một vật được ném ngang từ độ cao $h = 20\\text{ m}$ với tốc độ ban đầu $v_0 = 15\\text{ m/s}$ ($g = 10\\text{ m/s}^2$). Độ lớn vận tốc ngay trước khi chạm đất là', opts: ['$20\\text{ m/s}$', '$25\\text{ m/s}$', '$35\\text{ m/s}$', '$15\\text{ m/s}$'], ans: 1, exp: '$v = \\sqrt{v_0^2 + 2gh} = \\sqrt{15^2 + 400} = \\sqrt{625} = 25\\text{ m/s}$.' },
-      { id: 'm23', topic: 'forces', tag: 'Câu 23 · B13 - NB', q: 'Phép thay thế hai hay nhiều lực tác dụng đồng thời vào cùng một vật bằng một lực có tác dụng giống hệt gọi là', opts: ['phân tích lực.', 'tổng hợp lực.', 'cân bằng lực.', 'lực phản tác dụng.'], ans: 1, exp: 'Đó là định nghĩa của phép tổng hợp lực.' },
+      { id: 'm23', topic: 'forces', tag: 'Câu 23 · B13 - NB', q: 'Phép thay thế hai hay nhiều lực tác dụng đồng thời vào cùng một vật bằng một lực có tác dụng giống hệt gọi là', opts: ['phân tích lực.', 'tổng hợp lực.', 'cân bằng lực.', 'lực phản tác dụng.'], ans: 1, exp: 'Đó là định nghĩa phép tổng hợp lực.' },
       { id: 'm24', topic: 'forces', tag: 'Câu 24 · B13 - NB', q: 'Hai lực cân bằng là hai lực', opts: ['đặt vào hai vật khác nhau, cùng giá, cùng độ lớn và ngược chiều.', 'cùng tác dụng vào một vật, cùng giá, cùng độ lớn và cùng chiều.', 'cùng tác dụng vào một vật, cùng giá, cùng độ lớn và ngược chiều.', 'cùng tác dụng vào một vật và có phương vuông góc với nhau.'], ans: 2, exp: 'Hai lực cân bằng: cùng vật, cùng giá, cùng độ lớn, ngược chiều.' },
       { id: 'm25', topic: 'forces', tag: 'Câu 25 · B13 - NB', q: 'Quy tắc tổng hợp hai lực đồng quy không cùng phương được gọi là', opts: ['quy tắc bàn tay trái.', 'quy tắc hình bình hành.', 'quy tắc đòn bẩy.', 'quy tắc nắm tay phải.'], ans: 1, exp: 'Dùng quy tắc hình bình hành để tổng hợp hai lực đồng quy.' },
       { id: 'm26', topic: 'forces', tag: 'Câu 26 · B13 - NB', q: 'Khi hai lực đồng quy $\\vec{F}_1$ và $\\vec{F}_2$ cùng phương, cùng chiều thì độ lớn của hợp lực $F$ là', opts: ['$F = F_1 + F_2$', '$F = |F_1 - F_2|$', '$F = \\sqrt{F_1^2 + F_2^2}$', '$F = F_1 \\cdot F_2$'], ans: 0, exp: 'Cùng chiều ($\\alpha = 0^\\circ$): $F = F_1 + F_2$.' },
@@ -470,8 +585,8 @@
     const ESSAY_QUESTIONS = [
       {
         id: 'e1', form: 1, formName: 'Dạng 1 · Giải thích', mode: 'cloze',
-        title: 'Bài 1: Hành khách chúi người khi phanh gấp',
-        prompt: 'Vận dụng Định luật 1 Newton (quán tính), giải thích vì sao ô tô phanh gấp thì hành khách chúi về phía trước.',
+        title: 'Bài 1 (Định luật 1 Newton – Giải thích hiện tượng khi ô tô phanh gấp)',
+        prompt: 'Vận dụng Định luật 1 Newton (hoặc khái niệm quán tính), em hãy giải thích vì sao khi ô tô đang chạy nhanh trên đường mà tài xế đột ngột phanh gấp thì hành khách ngồi trên xe lại bị chúi người về phía trước? Từ đó nêu ý nghĩa của việc cài dây an toàn khi ngồi trên ô tô.',
         template: 'Khi ô tô phanh gấp, phần thân dưới gắn với ghế xe nên {0} đột ngột. Phần thân trên do có {1} nên có xu hướng {2} vận tốc ban đầu, do đó bị chúi về {3}.',
         blanks: ['dừng lại', 'quán tính', 'bảo toàn', 'phía trước'],
         bank: ['dừng lại', 'quán tính', 'bảo toàn', 'phía trước', 'phía sau', 'tăng tốc'],
@@ -480,8 +595,8 @@
       },
       {
         id: 'e2', form: 1, formName: 'Dạng 1 · Giải thích', mode: 'cloze',
-        title: 'Bài 2: Vẩy bút mực & vấp hòn đá',
-        prompt: 'Dùng khái niệm quán tính giải thích hiện tượng vẩy bút mực và vấp phải hòn đá.',
+        title: 'Bài 2 (Định luật 1 Newton – Giải thích hiện tượng trong đời sống hằng ngày)',
+        prompt: 'Vận dụng kiến thức về quán tính và Định luật 1 Newton, em hãy giải thích:\na) Vì sao khi bút máy bị tắc mực, ta cầm bút vẩy mạnh từ trên xuống rồi dừng tay đột ngột thì mực lại văng ra khỏi ngòi bút?\nb) Vì sao khi đang chạy nhanh mà vấp phải một hòn đá hoặc bậc thềm thì người chạy lại bị ngã nhào về phía trước?',
         template: 'Khi vẩy bút rồi dừng tay đột ngột, vỏ bút dừng lại nhưng mực bên trong do có {0} nên tiếp tục chuyển động và văng ra khỏi ngòi. Khi vấp đá, chân bị {1} lại đột ngột còn thân trên vẫn lao về {2}.',
         blanks: ['quán tính', 'giữ', 'phía trước'],
         bank: ['quán tính', 'giữ', 'phía trước', 'phản lực', 'đẩy'],
@@ -490,8 +605,8 @@
       },
       {
         id: 'e3', form: 1, formName: 'Dạng 1 · Giải thích', mode: 'cloze',
-        title: 'Bài 3: Chèo thuyền & bước lên bờ',
-        prompt: 'Vận dụng Định luật 3 Newton giải thích vì sao đẩy nước ra sau thì thuyền tiến tới.',
+        title: 'Bài 3 (Định luật 3 Newton – Giải thích hiện tượng lực và phản lực)',
+        prompt: 'Vận dụng Định luật 3 Newton về cặp lực và phản lực, em hãy giải thích:\na) Vì sao khi người chèo thuyền muốn thuyền tiến về phía trước thì phải dùng mái chèo đẩy nước về phía sau?\nb) Vì sao khi ta bước từ mũi một chiếc thuyền nhỏ (chưa buộc dây) lên bờ thì chiếc thuyền lại bị trôi lùi ra xa bờ?',
         template: 'Khi mái chèo đẩy nước về phía sau, theo Định luật 3 Newton, nước sẽ tác dụng ngược lại lên mái chèo một {0} có cùng độ lớn nhưng {1} (hướng về {2}), đẩy thuyền tiến lên.',
         blanks: ['phản lực', 'ngược chiều', 'phía trước'],
         bank: ['phản lực', 'ngược chiều', 'phía trước', 'cùng chiều', 'cân bằng'],
@@ -500,8 +615,8 @@
       },
       {
         id: 'e4', form: 2, formName: 'Dạng 2 · Tổng hợp lực', mode: 'steps',
-        title: 'Bài 4: Tổng hợp hai lực cùng phương',
-        prompt: 'Thùng hàng chịu $F_1 = 150\\text{ N}$, $F_2 = 200\\text{ N}$ cùng chiều (TH1) và $F_1 = 200\\text{ N}$ ngược chiều $F_{ms} = 80\\text{ N}$ (TH2).',
+        title: 'Bài 4 (Bài tập tổng hợp hai lực đồng quy cùng phương)',
+        prompt: 'Một thùng hàng đặt trên sàn ngang chịu tác dụng đồng thời của hai lực theo phương nằm ngang:\na) Trường hợp 1: Hai người cùng kéo thùng hàng theo cùng một chiều với các lực $F_1 = 150\\text{ N}$ và $F_2 = 200\\text{ N}$. Hãy biểu diễn các lực và tính độ lớn hợp lực $F$ tác dụng lên thùng hàng.\nb) Trường hợp 2: Một người kéo thùng hàng về phía trước với lực $F_1 = 200\\text{ N}$, lực ma sát của mặt sàn cản trở chuyển động ngược chiều kéo có độ lớn $F_{ms} = 80\\text{ N}$. Tính độ lớn hợp lực tác dụng lên thùng hàng.',
         steps: [
           { label: 'Bước 1: Hợp lực TH1 (cùng chiều)', hint: '$F = F_1 + F_2$', ans: 350, unit: 'N' },
           { label: 'Bước 2: Hợp lực TH2 (ngược chiều)', hint: '$F = |F_1 - F_{ms}|$', ans: 120, unit: 'N' }
@@ -511,8 +626,9 @@
       },
       {
         id: 'e5', form: 2, formName: 'Dạng 2 · Tổng hợp lực', mode: 'steps',
-        title: 'Bài 5: Hai lực vuông góc ($\\alpha = 90^\\circ$)',
-        prompt: 'Hai tàu kéo sà lan với hai lực vuông góc $F_1 = 600\\text{ N}$ và $F_2 = 800\\text{ N}$.',
+        title: 'Bài 5 (Bài tập tổng hợp hai lực đồng quy vuông góc $\\alpha = 90^\\circ$)',
+        extraHtml: forceRightSvg,
+        prompt: 'Một sà lan chở hàng trên kênh thẳng được hai tàu kéo tác dụng hai lực đồng quy $\\vec{F}_1$ và $\\vec{F}_2$ có phương vuông góc với nhau ($\\alpha = 90^\\circ$). Biết độ lớn của hai lực kéo lần lượt là $F_1 = 600\\text{ N}$ và $F_2 = 800\\text{ N}$. Hãy vẽ hình biểu diễn quy tắc tổng hợp lực và tính độ lớn của hợp lực $F$ do hai tàu kéo tác dụng lên sà lan.',
         steps: [
           { label: 'Bước 1: Tính $F_1^2 + F_2^2$', hint: '$600^2 + 800^2$', ans: 1000000, unit: 'N²' },
           { label: 'Bước 2: Độ lớn hợp lực $F$', hint: '$F = \\sqrt{F_1^2 + F_2^2}$', ans: 1000, unit: 'N' }
@@ -522,8 +638,8 @@
       },
       {
         id: 'e6', form: 2, formName: 'Dạng 2 · Tổng hợp lực', mode: 'steps',
-        title: 'Bài 6: Hai lực hợp góc $\\alpha = 60^\\circ$',
-        prompt: 'Hai dây cáp kéo kiện hàng hợp góc $60^\\circ$ với $F_1 = 300\\text{ N}$, $F_2 = 500\\text{ N}$.',
+        title: 'Bài 6 (Bài tập tổng hợp hai lực đồng quy hợp góc $\\alpha = 60^\\circ$)',
+        prompt: 'Hai dây cáp cùng kéo một kiện hàng tại một điểm đồng quy $O$ trên mặt sàn ngang. Biết phương của hai dây cáp hợp với nhau một góc $\\alpha = 60^\\circ$ và lực kéo của hai dây có độ lớn lần lượt là $F_1 = 300\\text{ N}$ và $F_2 = 500\\text{ N}$. Hãy vẽ hình biểu diễn quy tắc hình bình hành và tính độ lớn của hợp lực kéo $F$ tác dụng lên kiện hàng.',
         steps: [
           { label: 'Bước 1: Tính $2 F_1 F_2 \\cos 60^\\circ$', hint: '$\\cos 60^\\circ = 0,5$', ans: 150000, unit: 'N²' },
           { label: 'Bước 2: Độ lớn hợp lực $F$', hint: '$F = \\sqrt{300^2 + 500^2 + 150000}$', ans: 700, unit: 'N' }
@@ -533,20 +649,20 @@
       },
       {
         id: 'e7', form: 3, formName: 'Dạng 3 · Ném ngang', mode: 'steps',
-        title: 'Bài 7: Phóng thiết bị từ vách đá',
-        prompt: 'Từ vách đá cao $h = 45\\text{ m}$, phóng ngang thiết bị với $v_0 = 20\\text{ m/s}$ ($g = 10\\text{ m/s}^2$).',
+        title: 'Bài 7 (Bài tập chuyển động ném ngang – Thiết bị khảo sát phóng từ vách đá)',
+        prompt: 'Từ đỉnh một vách đá dựng đứng cao $h = 45\\text{ m}$ so với mặt nước biển, một thiết bị khảo sát được phóng ra theo phương nằm ngang với vận tốc ban đầu $v_0 = 20\\text{ m/s}$. Lấy gia tốc rơi tự do $g = 10\\text{ m/s}^2$ và bỏ qua sức cản của không khí.\na) Tính thời gian chuyển động của thiết bị từ lúc phóng đến khi chạm mặt nước và tầm bay xa $L$ của thiết bị theo phương ngang.\nb) Tính độ lớn vận tốc của thiết bị ngay trước khi chạm mặt nước (kết quả làm tròn đến một chữ số thập phân).',
         steps: [
           { label: 'Bước 1: Thời gian rơi $t$', hint: '$t = \\sqrt{2h/g}$', ans: 3, unit: 's' },
           { label: 'Bước 2: Tầm bay xa $L$', hint: '$L = v_0 \\cdot t$', ans: 60, unit: 'm' },
-          { label: 'Bước 3: Vận tốc chạm mặt nước $v$ (làm tròn 1 chữ số thập phân)', hint: '$v = \\sqrt{v_0^2 + 2gh}$', ans: 36.1, tol: 0.2, unit: 'm/s' }
+          { label: 'Bước 3: Vận tốc chạm mặt nước $v$', hint: '$v = \\sqrt{v_0^2 + 2gh}$', ans: 36.1, tol: 0.2, unit: 'm/s' }
         ],
         sample: '$t = 3\\text{ s}$, $L = 60\\text{ m}$, $v = \\sqrt{400 + 900} = \\sqrt{1300} \\approx 36,1\\text{ m/s}$.',
         rubric: ['Viết đúng công thức $t$', 'Tính đúng $t = 3\\text{ s}$', 'Tính đúng $L = 60\\text{ m}$', 'Tính đúng $v \\approx 36,1\\text{ m/s}$']
       },
       {
         id: 'e8', form: 3, formName: 'Dạng 3 · Ném ngang', mode: 'steps',
-        title: 'Bài 8: Máy bay thả hàng cứu trợ',
-        prompt: 'Trực thăng ở độ cao $h = 80\\text{ m}$, bay ngang $v_0 = 30\\text{ m/s}$ thả hàng ($g = 10\\text{ m/s}^2$).',
+        title: 'Bài 8 (Bài tập chuyển động ném ngang – Máy bay cứu hộ thả hàng tiếp tế)',
+        prompt: 'Một máy bay trực thăng cứu hộ đang bay ngang ở độ cao $h = 80\\text{ m}$ so với mặt đất phẳng với tốc độ không đổi $v_0 = 30\\text{ m/s}$ thì thả một thùng hàng cứu trợ. Lấy $g = 10\\text{ m/s}^2$ và bỏ qua sức cản của không khí.\na) Tính thời gian từ lúc thả thùng hàng đến khi thùng hàng chạm đất và tầm bay xa $L$ của thùng hàng theo phương ngang.\nb) Tính độ lớn vận tốc của thùng hàng ngay trước khi chạm đất.',
         steps: [
           { label: 'Bước 1: Thời gian rơi $t$', hint: '$t = \\sqrt{2h/g}$', ans: 4, unit: 's' },
           { label: 'Bước 2: Tầm bay xa $L$', hint: '$L = v_0 \\cdot t$', ans: 120, unit: 'm' },
@@ -557,20 +673,20 @@
       },
       {
         id: 'e9', form: 3, formName: 'Dạng 3 · Ném ngang', mode: 'steps',
-        title: 'Bài 9: Ném bóng từ ban công',
-        prompt: 'Từ độ cao $h = 20\\text{ m}$, ném ngang bóng chạm sân cách chân tường $L = 15\\text{ m}$ ($g = 10\\text{ m/s}^2$).',
+        title: 'Bài 9 (Bài tập chuyển động ném ngang – Ném bóng từ ban công)',
+        prompt: 'Từ ban công một tòa nhà ở độ cao $h = 20\\text{ m}$ so với mặt sân phẳng, một học sinh ném một quả bóng theo phương nằm ngang. Quả bóng chạm mặt sân tại vị trí cách chân tường theo phương ngang một đoạn $L = 15\\text{ m}$. Lấy $g = 10\\text{ m/s}^2$ và bỏ qua sức cản của không khí.\na) Tính thời gian quả bóng rơi trong không khí và tốc độ ném ban đầu $v_0$ của quả bóng.\nb) Tính độ lớn vận tốc của quả bóng ngay trước khi chạm mặt sân.',
         steps: [
           { label: 'Bước 1: Thời gian rơi $t$', hint: '$t = \\sqrt{2h/g}$', ans: 2, unit: 's' },
           { label: 'Bước 2: Tốc độ ném ban đầu $v_0$', hint: '$v_0 = L/t$', ans: 7.5, unit: 'm/s' },
-          { label: 'Bước 3: Vận tốc chạm sân $v$ (làm tròn 1 chữ số thập phân)', hint: '$v = \\sqrt{7,5^2 + 20^2}$', ans: 21.4, tol: 0.2, unit: 'm/s' }
+          { label: 'Bước 3: Vận tốc chạm sân $v$', hint: '$v = \\sqrt{7,5^2 + 20^2}$', ans: 21.4, tol: 0.2, unit: 'm/s' }
         ],
         sample: '$t = 2\\text{ s}$, $v_0 = 7,5\\text{ m/s}$, $v = \\sqrt{56,25 + 400} \\approx 21,4\\text{ m/s}$.',
         rubric: ['Tính đúng $t = 2\\text{ s}$', 'Tính đúng $v_0 = 7,5\\text{ m/s}$', 'Viết đúng công thức $v$', 'Tính đúng $v \\approx 21,4\\text{ m/s}$']
       },
       {
         id: 'e10', form: 4, formName: 'Dạng 4 · ĐL 2 Newton', mode: 'steps',
-        title: 'Bài 10: Đẩy xe trên sàn nhẵn',
-        prompt: 'Xe đẩy $m = 50\\text{ kg}$ đứng yên ($v_0 = 0$) trên sàn nhẵn, đẩy lực $F = 100\\text{ N}$ trong $6\\text{ s}$.',
+        title: 'Bài 10 (Bài tập Định luật 2 Newton chỉ có 1 lực kéo/đẩy tác dụng)',
+        prompt: 'Một xe đẩy hàng có khối lượng $m = 50\\text{ kg}$ bắt đầu chuyển động từ trạng thái đứng yên ($v_0 = 0$) trên mặt sàn nằm ngang nhẵn (bỏ qua ma sát và lực cản). Người công nhân tác dụng vào xe một lực đẩy duy nhất không đổi $F = 100\\text{ N}$ theo phương nằm ngang.\na) Áp dụng Định luật 2 Newton, tính gia tốc $a$ của xe đẩy.\nb) Tính vận tốc $v$ và quãng đường $s$ mà xe đẩy đi được sau $6\\text{ s}$ kể từ lúc bắt đầu đẩy.',
         steps: [
           { label: 'Bước 1: Gia tốc $a$', hint: '$a = F/m$', ans: 2, unit: 'm/s²' },
           { label: 'Bước 2: Vận tốc sau $6\\text{ s}$', hint: '$v = v_0 + at$', ans: 12, unit: 'm/s' },
@@ -581,8 +697,8 @@
       },
       {
         id: 'e11', form: 4, formName: 'Dạng 4 · ĐL 2 Newton', mode: 'steps',
-        title: 'Bài 11: Ô tô phanh gấp & khởi hành lại',
-        prompt: 'Ô tô $m = 1000\\text{ kg}$ đang chạy $20\\text{ m/s}$ phanh với lực cản $F_c = 4000\\text{ N}$. Sau khi dừng, khởi hành lại với $F_k = 2500\\text{ N}$, $F_{ms} = 500\\text{ N}$.',
+        title: 'Bài 11 (Ô tô hãm phanh và khởi hành lại)',
+        prompt: 'Một ô tô con có khối lượng $m = 1000\\text{ kg}$ đang chuyển động thẳng trên mặt đường nằm ngang:\na) Khi ô tô đang chạy với vận tốc $v_0 = 20\\text{ m/s}$ thì tài xế tắt máy và đạp phanh. Trong quá trình phanh, xe chỉ chịu tác dụng của một lực cản không đổi $F_c = 4000\\text{ N}$ ngược chiều chuyển động. Áp dụng Định luật 2 Newton, hãy tính gia tốc của xe, thời gian hãm phanh và quãng đường xe đi được cho đến khi dừng hẳn.\nb) Sau khi dừng lại, ô tô bắt đầu khởi hành trở lại từ trạng thái nghỉ ($v\'_0 = 0$) dưới tác dụng của lực kéo động cơ $F_k = 2500\\text{ N}$ theo phương ngang và lực ma sát cản trở chuyển động là $F_{ms} = 500\\text{ N}$. Tính gia tốc mới của ô tô và quãng đường xe đi được sau $10\\text{ s}$ tăng tốc.',
         steps: [
           { label: 'Bước 1: Độ lớn gia tốc hãm phanh', hint: '$|a| = F_c/m$', ans: 4, unit: 'm/s²' },
           { label: 'Bước 2: Thời gian hãm phanh đến khi dừng', hint: '$t = v_0/|a|$', ans: 5, unit: 's' },
@@ -595,8 +711,8 @@
       },
       {
         id: 'e12', form: 4, formName: 'Dạng 4 · ĐL 2 Newton', mode: 'steps', isBoss: true,
-        title: 'Bài 12*: Xe kéo hàng hai giai đoạn',
-        prompt: 'Xe kéo $m = 500\\text{ kg}$ ($v_0 = 0$) kéo với $F_k = 1200\\text{ N}$, $F_{ms} = 200\\text{ N}$ trong $t_1 = 10\\text{ s}$. Sau đó tắt máy và rà phanh; tổng quãng đường đến khi dừng là $S = 180\\text{ m}$.',
+        title: 'Bài 12* (Xe kéo hàng chuyển động hai giai đoạn – Vận dụng cao)',
+        prompt: 'Một xe kéo hàng có khối lượng $m = 500\\text{ kg}$ bắt đầu chuyển động từ trạng thái nghỉ ($v_0 = 0$) trên mặt sàn nhà kho nằm ngang. Trong giai đoạn đầu (từ $t = 0$ đến $t_1 = 10\\text{ s}$), động cơ xe tạo ra lực kéo $F_k = 1200\\text{ N}$ theo phương nằm ngang, đồng thời xe chịu tác dụng của lực ma sát có độ lớn không đổi $F_{ms} = 200\\text{ N}$ ngược chiều chuyển động.\na) Áp dụng Định luật 2 Newton, tính gia tốc $a_1$ của xe và vận tốc $v_1$, quãng đường $S_1$ mà xe đi được sau $10\\text{ s}$ đầu tiên.\nb) Đúng vào thời điểm $t_1 = 10\\text{ s}$, xe đi vào khu vực tập kết hàng nên người lái tắt máy ($F_k = 0$) và rà phanh làm xe chuyển động chậm dần đều chỉ dưới tác dụng của một lực cản tổng cộng $F_c$ không đổi ngược chiều chuyển động. Biết tổng quãng đường xe đi được kể từ lúc khởi hành ($t = 0$) đến khi dừng lại hẳn là $S = 180\\text{ m}$. Tính gia tốc $a_2$ trong giai đoạn hãm phanh và độ lớn của lực cản $F_c$.',
         steps: [
           { label: 'Bước 1: Gia tốc $a_1$ giai đoạn đầu', hint: '$a_1 = (F_k - F_{ms})/m$', ans: 2, unit: 'm/s²' },
           { label: 'Bước 2: Vận tốc $v_1$ sau $10\\text{ s}$', hint: '$v_1 = a_1 t_1$', ans: 20, unit: 'm/s' },
@@ -611,7 +727,7 @@
     ];
 
     // =========================================================================
-    // 5. TRANG CHỦ & TÍNH % THÀNH THẠO
+    // 6. TRANG CHỦ
     // =========================================================================
     function getMasteryPercent() {
       const total = MCQ_QUESTIONS.length + TF_QUESTIONS.length * 4 + SHORT_QUESTIONS.length + ESSAY_QUESTIONS.length;
@@ -620,6 +736,7 @@
     }
 
     function goHome() {
+      stopExamTimer();
       const mcqDone = MCQ_QUESTIONS.filter(q => state.mastered.includes(q.id)).length;
       const mcqPct = Math.round((mcqDone / MCQ_QUESTIONS.length) * 100);
       const tfIds = TF_QUESTIONS.flatMap(q => q.items.map(it => `${q.id}_${it.key}`));
@@ -634,13 +751,14 @@
 
       document.getElementById('app').innerHTML = `
         <div class="animate-pop space-y-6">
-          <!-- Banner Tổng quan tiến độ -->
           <div class="bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 rounded-3xl p-6 sm:p-8 text-white shadow-xl">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <div class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold mb-2">HK1 · Vật lí 10</div>
-                <h1 class="text-2xl sm:text-3xl font-black tracking-tight">Sẵn sàng chinh phục 100%?</h1>
-                <p class="text-indigo-100 text-xs sm:text-sm mt-1">Ôn trọn bộ 50 câu TN, 5 bài Đúng/Sai, 10 câu TLN &amp; 12 bài Tự luận.</p>
+                <div class="inline-flex items-center gap-1.5 bg-white/15 px-3 py-1 rounded-full text-[11px] font-bold mb-2">
+                  <span>🎯</span> Mục tiêu Cuối Học Kì I · Vật Lí 10 (KNTT)
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black leading-tight">Chinh phục 100% Đề cương!</h1>
+                <p class="text-indigo-100 text-xs sm:text-sm mt-1">Ôn luyện đầy đủ 4 phần và Thi thử 45 phút chuẩn Ma trận.</p>
               </div>
               <div class="bg-white/15 backdrop-blur rounded-2xl p-4 text-center min-w-[130px] border border-white/20">
                 <div class="text-3xl font-black">${totalPct}%</div>
@@ -652,9 +770,7 @@
             </div>
           </div>
 
-          <!-- 6 Thẻ Chế độ chơi + Bảng xếp hạng -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <!-- MỚI: Thi thử 45 phút theo Ma trận -->
             <div onclick="startMockExam()" class="card-pop cursor-pointer bg-gradient-to-br from-rose-50 via-white to-indigo-50 rounded-3xl p-5 border-2 border-rose-300 shadow-sm flex flex-col justify-between sm:col-span-2 lg:col-span-3">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex items-center gap-3.5">
@@ -662,7 +778,7 @@
                   <div>
                     <div class="flex items-center gap-2 flex-wrap">
                       <h2 class="font-extrabold text-lg text-slate-900">Thi thử 45 phút · Chuẩn Ma trận</h2>
-                      <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-black">MỚI · ĐỀ NGẪU NHIÊN</span>
+                      <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-black">TỰ ĐỔI SỐ &amp; TỰ CHẤM 10Đ</span>
                     </div>
                     <p class="text-slate-600 text-xs mt-0.5">16 câu TN (4đ) · 2 câu Đ/S (2đ) · 4 câu TLN (1đ) · 4 bài Tự luận (3đ). Mỗi lần vào là 1 đề mới!</p>
                   </div>
@@ -673,14 +789,13 @@
               </div>
             </div>
 
-            <!-- 1. Đấu trường Trắc nghiệm (50 câu) -->
             <div onclick="openMcqMenu()" class="card-pop cursor-pointer bg-white rounded-3xl p-5 border border-indigo-100 shadow-sm flex flex-col justify-between">
               <div>
                 <div class="flex items-center justify-between mb-3">
                   <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-2xl">🎯</div>
                   <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">${mcqDone}/50 · ${mcqPct}%</span>
                 </div>
-                <h2 class="font-extrabold text-lg text-slate-900">Trắc nghiệm 4 lựa chọn</h2>
+                <h2 class="font-extrabold text-lg text-slate-900">Đấu trường Trắc nghiệm</h2>
                 <p class="text-slate-500 text-xs mt-1">50 câu đầy đủ đề cương, có đồ thị SVG d–t và giải thích chi tiết.</p>
                 <div class="mt-3 w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
                   <div class="bg-indigo-600 h-full rounded-full" style="width:${mcqPct}%"></div>
@@ -689,7 +804,6 @@
               <div class="mt-4 text-xs font-bold text-indigo-600">Chơi ngay →</div>
             </div>
 
-            <!-- 2. Thử thách Đúng / Sai (5 câu x 4 ý) -->
             <div onclick="startTFMode()" class="card-pop cursor-pointer bg-white rounded-3xl p-5 border border-violet-100 shadow-sm flex flex-col justify-between">
               <div>
                 <div class="flex items-center justify-between mb-3">
@@ -705,7 +819,6 @@
               <div class="mt-4 text-xs font-bold text-violet-600">Luyện ngay →</div>
             </div>
 
-            <!-- 3. Trả lời ngắn (10 câu) -->
             <div onclick="startShortMode()" class="card-pop cursor-pointer bg-white rounded-3xl p-5 border border-emerald-100 shadow-sm flex flex-col justify-between">
               <div>
                 <div class="flex items-center justify-between mb-3">
@@ -713,7 +826,7 @@
                   <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">${shortDone}/10 · ${shortPct}%</span>
                 </div>
                 <h2 class="font-extrabold text-lg text-slate-900">Trả lời ngắn</h2>
-                <p class="text-slate-500 text-xs mt-1">10 bài tính toán điền số, có gợi ý công thức &amp; lời giải từng bước.</p>
+                <p class="text-slate-500 text-xs mt-1">10 bài tính toán điền số, có gợi ý công thức &amp; lời giải chi tiết.</p>
                 <div class="mt-3 w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
                   <div class="bg-emerald-600 h-full rounded-full" style="width:${shortPct}%"></div>
                 </div>
@@ -721,7 +834,6 @@
               <div class="mt-4 text-xs font-bold text-emerald-600">Tính toán ngay →</div>
             </div>
 
-            <!-- 4. Tự luận tương tác (12 bài) -->
             <div onclick="openEssayMenu()" class="card-pop cursor-pointer bg-white rounded-3xl p-5 border border-fuchsia-100 shadow-sm flex flex-col justify-between">
               <div>
                 <div class="flex items-center justify-between mb-3">
@@ -729,7 +841,7 @@
                   <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-fuchsia-50 text-fuchsia-700">${essayDone}/12 · ${essayPct}%</span>
                 </div>
                 <h2 class="font-extrabold text-lg text-slate-900">Tự luận tương tác</h2>
-                <p class="text-slate-500 text-xs mt-1">Điền từ khóa, mở khóa từng bước (có Boss Bài 12*) &amp; Rubric tự chấm.</p>
+                <p class="text-slate-500 text-xs mt-1">Nguyên văn 12 bài, điền từ khóa, mở khóa từng bước &amp; Rubric tự chấm.</p>
                 <div class="mt-3 w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
                   <div class="bg-fuchsia-600 h-full rounded-full" style="width:${essayPct}%"></div>
                 </div>
@@ -737,7 +849,6 @@
               <div class="mt-4 text-xs font-bold text-fuchsia-600">Chinh phục →</div>
             </div>
 
-            <!-- 5. Hộp câu sai -->
             <div onclick="openWrongBox()" class="card-pop cursor-pointer bg-white rounded-3xl p-5 border ${wrongCount > 0 ? 'border-rose-300 ring-2 ring-rose-100' : 'border-slate-200'} shadow-sm flex flex-col justify-between">
               <div>
                 <div class="flex items-center justify-between mb-3">
@@ -750,7 +861,6 @@
               <div class="mt-4 text-xs font-bold ${wrongCount > 0 ? 'text-rose-600' : 'text-slate-400'}">${wrongCount > 0 ? 'Ôn lại ngay →' : 'Không có câu sai ✨'}</div>
             </div>
 
-            <!-- 6. Cẩm nang & Mô phỏng -->
             <div onclick="openGuide()" class="card-pop cursor-pointer bg-white rounded-3xl p-5 border border-amber-100 shadow-sm flex flex-col justify-between">
               <div>
                 <div class="flex items-center justify-between mb-3">
@@ -777,16 +887,20 @@
     function confirmReset() {
       showModal('⚠️', 'Đặt lại tiến độ?', 'Toàn bộ điểm XP, % Thành thạo và Hộp câu sai sẽ về 0.', [
         { text: 'Hủy', cls: 'px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm' },
-        { text: 'Đặt lại', cls: 'btn-3d px-4 py-2 rounded-xl bg-rose-600 text-white font-bold text-sm', onClick: () => {
-          state = { ...defaultState };
-          saveState();
-          goHome();
-        }}
+        {
+          text: 'Đặt lại',
+          cls: 'btn-3d px-4 py-2 rounded-xl bg-rose-600 text-white font-bold text-sm',
+          onClick: function () {
+            state = { xp: 0, streak: 0, bestStreak: 0, mastered: [], wrongBox: [] };
+            saveState();
+            goHome();
+          }
+        }
       ]);
     }
 
     // =========================================================================
-    // 6. CHẾ ĐỘ TRẮC NGHIỆM 4 LỰA CHỌN (50 CÂU)
+    // 7. CHẾ ĐỘ TRẮC NGHIỆM 4 LỰA CHỌN (50 CÂU)
     // =========================================================================
     let mcqSession = { list: [], idx: 0, score: 0, answered: false };
 
@@ -804,7 +918,7 @@
               </button>
               <button onclick="startMcqMode('random20')" class="card-pop text-left p-4 rounded-2xl border-2 border-amber-200 bg-amber-50/60 hover:bg-amber-50">
                 <div class="font-extrabold text-amber-900">⚡ Đề nhanh 20 câu ngẫu nhiên</div>
-                <div class="text-xs text-slate-600 mt-1">Xáo trộn câu hỏi để ôn tập siêu tốc.</div>
+                <div class="text-xs text-slate-600 mt-1">Xáo trộn câu hỏi và đáp án để ôn tập siêu tốc.</div>
               </button>
               <button onclick="startMcqMode('kinematics')" class="card-pop text-left p-4 rounded-2xl border-2 border-sky-200 bg-sky-50/60 hover:bg-sky-50">
                 <div class="font-extrabold text-sky-900">📏 Động học &amp; Sai số (B1–10)</div>
@@ -824,15 +938,33 @@
       `;
     }
 
-    function startMcqMode(mode, customList = null) {
+    function shuffleMcqOptions(q) {
+      const indexed = q.opts.map((text, idx) => ({ text, isAns: idx === q.ans }));
+      const mixed = shuffle(indexed);
+      return Object.assign({}, q, {
+        opts: mixed.map(x => x.text),
+        ans: mixed.findIndex(x => x.isAns)
+      });
+    }
+
+    function startMcqMode(mode, customList) {
       playSound('click');
-      let list = customList;
+      let list = customList || null;
       if (!list) {
-        if (mode === 'all') list = [...MCQ_QUESTIONS];
-        else if (mode === 'random20') list = shuffle(MCQ_QUESTIONS).slice(0, 20);
-        else list = MCQ_QUESTIONS.filter(q => q.topic === mode);
+        if (mode === 'all') {
+          list = MCQ_QUESTIONS.slice();
+        } else if (mode === 'random20') {
+          list = shuffle(MCQ_QUESTIONS).slice(0, 20);
+        } else {
+          list = MCQ_QUESTIONS.filter(q => q.topic === mode);
+        }
       }
-      mcqSession = { list, idx: 0, score: 0, answered: false };
+      mcqSession = {
+        list: list.map(shuffleMcqOptions),
+        idx: 0,
+        score: 0,
+        answered: false
+      };
       renderMcqQuestion();
     }
 
@@ -857,7 +989,7 @@
 
       const q = s.list[s.idx];
       const letters = ['A', 'B', 'C', 'D'];
-      const pct = Math.round(((s.idx) / s.list.length) * 100);
+      const pct = Math.round((s.idx / s.list.length) * 100);
       mcqSession.answered = false;
 
       document.getElementById('app').innerHTML = `
@@ -888,20 +1020,30 @@
     }
 
     function answerMcq(choice) {
-      if (mcqSession.answered) return;
+      if (mcqSession.answered) {
+        return;
+      }
       mcqSession.answered = true;
       const q = mcqSession.list[mcqSession.idx];
       const ok = choice === q.ans;
-      if (ok) mcqSession.score++;
+      if (ok) {
+        mcqSession.score += 1;
+      }
       recordAnswer(q.id, ok);
 
       q.opts.forEach((_, oi) => {
         const b = document.getElementById(`mcq-opt-${oi}`);
-        if (!b) return;
+        if (!b) {
+          return;
+        }
         b.disabled = true;
-        if (oi === q.ans) b.className = 'text-left px-4 py-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold text-sm';
-        else if (oi === choice && !ok) b.className = 'text-left px-4 py-3 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-800 font-bold text-sm animate-shake';
-        else b.className = 'text-left px-4 py-3 rounded-2xl border-2 border-slate-100 bg-slate-50 text-slate-400 text-sm';
+        if (oi === q.ans) {
+          b.className = 'text-left px-4 py-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold text-sm';
+        } else if (oi === choice && !ok) {
+          b.className = 'text-left px-4 py-3 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-800 font-bold text-sm animate-shake';
+        } else {
+          b.className = 'text-left px-4 py-3 rounded-2xl border-2 border-slate-100 bg-slate-50 text-slate-400 text-sm';
+        }
       });
 
       const fb = document.getElementById('mcq-feedback');
@@ -916,7 +1058,7 @@
     }
 
     // =========================================================================
-    // 7. CHẾ ĐỘ ĐÚNG / SAI (5 CÂU x 4 Ý = 20 MỆNH ĐỀ)
+    // 8. CHẾ ĐỘ ĐÚNG / SAI (5 CÂU x 4 Ý = 20 MỆNH ĐỀ)
     // =========================================================================
     let tfIdx = 0;
 
@@ -933,7 +1075,7 @@
           <div class="flex items-center justify-between flex-wrap gap-2">
             <button onclick="goHome()" class="text-sm font-bold text-indigo-600 hover:underline">← Về trang chủ</button>
             <div class="flex gap-1.5">
-              ${TF_QUESTIONS.map((item, i) => `
+              ${TF_QUESTIONS.map((_, i) => `
                 <button onclick="startTFMode(${i})" class="w-8 h-8 rounded-xl text-xs font-black transition ${i === tfIdx ? 'bg-violet-600 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-violet-50'}">${i + 1}</button>
               `).join('')}
             </div>
@@ -986,7 +1128,7 @@
     }
 
     // =========================================================================
-    // 8. CHẾ ĐỘ TRẢ LỜI NGẮN (10 CÂU)
+    // 9. CHẾ ĐỘ TRẢ LỜI NGẮN (10 CÂU)
     // =========================================================================
     let shortIdx = 0;
 
@@ -1048,12 +1190,12 @@
       const ok = Math.abs(val - q.ans) <= (q.tol || 0.05);
       recordAnswer(q.id, ok);
       fb.className = `text-sm p-4 rounded-2xl border ${ok ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-rose-50 border-rose-300 text-rose-900 animate-shake'}`;
-      fb.innerHTML = `<strong>${ok ? '✅ Chính xác!' : '❌ Chưa đúng!'}</strong> Đáp án: <strong>${String(q.ans).replace('.', ',')} ${q.unit}</strong> · ${q.exp}`;
+      fb.innerHTML = `<strong>${ok ? '✅ Chính xác!' : '❌ Chưa đúng!'}</strong> Đáp án: <strong>${fmtNum(q.ans)} ${q.unit}</strong> · ${q.exp}`;
       renderMath(fb);
     }
 
     // =========================================================================
-    // 9. CHẾ ĐỘ TỰ LUẬN TƯƠNG TÁC (12 BÀI - 4 DẠNG)
+    // 10. CHẾ ĐỘ TỰ LUẬN TƯƠNG TÁC (12 BÀI - 4 DẠNG)
     // =========================================================================
     let currentEssay = null;
 
@@ -1091,9 +1233,9 @@
       let bodyHtml = '';
 
       if (e.mode === 'cloze') {
-        const rendered = e.template.replace(/\{(\d+)\}/g, (_, idx) =>
-          `<input id="ez-blank-${idx}" type="text" placeholder="từ khóa..." class="mx-1 px-2 py-1 w-28 rounded-lg border-2 border-fuchsia-300 bg-fuchsia-50/40 text-fuchsia-900 font-bold text-xs focus:outline-none focus:border-fuchsia-600" />`
-        );
+        const rendered = e.template.replace(/\{(\d+)\}/g, function (_, idx) {
+          return `<input id="ez-blank-${idx}" type="text" placeholder="từ khóa..." class="mx-1 px-2 py-1 w-28 rounded-lg border-2 border-fuchsia-300 bg-fuchsia-50/40 text-fuchsia-900 font-bold text-xs focus:outline-none focus:border-fuchsia-600" />`;
+        });
         bodyHtml = `
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-sm leading-relaxed">${rendered}</div>
           <div class="flex flex-wrap gap-1.5 items-center text-xs">
@@ -1130,16 +1272,17 @@
           <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border border-fuchsia-200 space-y-4">
             <span class="px-2.5 py-1 rounded-full bg-fuchsia-50 text-fuchsia-700 text-xs font-extrabold">${e.isBoss ? '👑 BOSS · ' : ''}${e.formName}</span>
             <h2 class="text-xl font-black text-slate-900">${e.title}</h2>
-            <p class="text-sm text-slate-700">${e.prompt}</p>
+            <p class="text-sm text-slate-700 whitespace-pre-line leading-relaxed">${e.prompt}</p>
+            ${e.extraHtml || ''}
             ${bodyHtml}
             <div class="border-t border-slate-100 pt-4 space-y-2">
-              <button onclick="document.getElementById('ez-sample').classList.toggle('hidden')" class="text-xs font-extrabold text-indigo-600 hover:underline">👀 Mở / Ẩn Đáp án mẫu &amp; Rubric tự chấm</button>
+              <button onclick="document.getElementById('ez-sample').classList.toggle('hidden')" class="text-xs font-extrabold text-indigo-600 hover:underline">👀 Mở / Ẩn Đáp án mẫu &amp; Rubric tự chấm (0,25đ/ý)</button>
               <div id="ez-sample" class="hidden space-y-3 bg-indigo-50/60 p-4 rounded-2xl border border-indigo-100">
                 <div class="text-xs sm:text-sm text-slate-800"><strong>Đáp án mẫu:</strong> ${e.sample}</div>
                 <div class="space-y-1">
-                  ${e.rubric.map(r => `<label class="flex items-center gap-2 text-xs text-slate-700"><input type="checkbox" class="w-4 h-4 accent-emerald-600 rounded" /> ${r}</label>`).join('')}
+                  ${e.rubric.map(r => `<label class="flex items-center gap-2 text-xs text-slate-700"><input type="checkbox" class="w-4 h-4 accent-emerald-600 rounded" /> ${r} (+0,25đ)</label>`).join('')}
                 </div>
-                <button onclick="markEssayMastered('${e.id}', ${!!e.isBoss})" class="btn-3d px-4 py-2 rounded-xl bg-emerald-600 text-white font-extrabold text-xs">✅ Đánh dấu đã thành thạo bài này</button>
+                <button onclick="markEssayMastered('${e.id}', ${Boolean(e.isBoss)})" class="btn-3d px-4 py-2 rounded-xl bg-emerald-600 text-white font-extrabold text-xs">✅ Đánh dấu đã thành thạo bài này</button>
               </div>
             </div>
           </div>
@@ -1154,14 +1297,20 @@
       e.blanks.forEach((ans, i) => {
         const inp = document.getElementById(`ez-blank-${i}`);
         const ok = (inp.value || '').trim().toLowerCase() === ans.toLowerCase();
-        if (ok) { right++; inp.className = 'mx-1 px-2 py-1 w-28 rounded-lg border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold text-xs'; }
-        else inp.className = 'mx-1 px-2 py-1 w-28 rounded-lg border-2 border-rose-500 bg-rose-50 text-rose-900 font-bold text-xs';
+        if (ok) {
+          right += 1;
+          inp.className = 'mx-1 px-2 py-1 w-28 rounded-lg border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold text-xs';
+        } else {
+          inp.className = 'mx-1 px-2 py-1 w-28 rounded-lg border-2 border-rose-500 bg-rose-50 text-rose-900 font-bold text-xs';
+        }
       });
       const fb = document.getElementById('ez-fb');
       const allOk = right === e.blanks.length;
       fb.className = `text-sm p-3 rounded-xl border font-bold ${allOk ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-amber-50 border-amber-300 text-amber-800'}`;
       fb.textContent = allOk ? '✅ Xuất sắc! Em đã điền đúng toàn bộ từ khóa.' : `Đúng ${right}/${e.blanks.length} ô. Em xem lại các ô viền đỏ nhé!`;
-      if (allOk) recordAnswer(e.id, true);
+      if (allOk) {
+        recordAnswer(e.id, true);
+      }
     }
 
     function checkEssayStep(si) {
@@ -1169,8 +1318,15 @@
       const val = parseNum(document.getElementById(`ez-step-${si}`).value);
       const fb = document.getElementById(`ez-step-fb-${si}`);
       const ok = !isNaN(val) && Math.abs(val - st.ans) <= (st.tol || 0.05);
-      if (ok) { playSound('correct'); fb.className = 'text-xs font-bold text-emerald-600'; fb.textContent = '✅ Chính xác!'; }
-      else { playSound('wrong'); fb.className = 'text-xs font-bold text-rose-600'; fb.textContent = `❌ Chưa đúng (gợi ý: ${st.ans})`; }
+      if (ok) {
+        playSound('correct');
+        fb.className = 'text-xs font-bold text-emerald-600';
+        fb.textContent = '✅ Chính xác!';
+      } else {
+        playSound('wrong');
+        fb.className = 'text-xs font-bold text-rose-600';
+        fb.textContent = `❌ Chưa đúng (gợi ý: ${fmtNum(st.ans)})`;
+      }
     }
 
     function markEssayMastered(id, isBoss) {
@@ -1185,38 +1341,47 @@
     }
 
     // =========================================================================
-    // 10. HỘP CÂU SAI
+    // 11. HỘP CÂU SAI
     // =========================================================================
     function openWrongBox() {
       playSound('click');
       const wrongMcq = MCQ_QUESTIONS.filter(q => state.wrongBox.includes(q.id));
-      if (wrongMcq.length === 0) {
-        showModal('✨', 'Hộp câu sai trống!', state.wrongBox.length === 0
-          ? 'Tuyệt vời! Em hiện không có câu trắc nghiệm nào cần sửa.'
-          : 'Các câu sai còn lại thuộc phần Đúng/Sai hoặc Trả lời ngắn. Em vào từng chế độ đó để làm lại nhé!');
+      if (wrongMcq.length > 0) {
+        startMcqMode('wrong', shuffle(wrongMcq));
         return;
       }
-      startMcqMode('wrong', shuffle(wrongMcq));
+      const wrongTf = TF_QUESTIONS.findIndex(q => q.items.some(it => state.wrongBox.includes(`${q.id}_${it.key}`)));
+      if (wrongTf >= 0) {
+        startTFMode(wrongTf);
+        return;
+      }
+      const wrongShort = SHORT_QUESTIONS.findIndex(q => state.wrongBox.includes(q.id));
+      if (wrongShort >= 0) {
+        startShortMode(wrongShort);
+        return;
+      }
+      showModal('✨', 'Hộp câu sai trống!', 'Tuyệt vời! Em hiện không có câu nào cần sửa.');
     }
 
     // =========================================================================
-    // 11. CẨM NANG CÔNG THỨC & MÔ PHỎNG NÉM NGANG
+    // 12. CẨM NANG LÝ THUYẾT & MÔ PHỎNG NÉM NGANG
     // =========================================================================
     function openGuide() {
       playSound('click');
       document.getElementById('app').innerHTML = `
         <div class="animate-pop space-y-6">
           <button onclick="goHome()" class="text-sm font-bold text-indigo-600 hover:underline">← Về trang chủ</button>
+
           <div class="bg-white rounded-3xl p-6 shadow-md border border-amber-200 space-y-4">
             <h2 class="text-xl font-black text-slate-900">🚀 Mô phỏng Chuyển động ném ngang</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="text-xs font-bold text-slate-600">Độ cao $h$: <span id="sim-h-val" class="text-indigo-600">45</span> m</label>
-                <input id="sim-h" type="range" min="5" max="100" value="45" oninput="updateSimLabels()" class="w-full accent-indigo-600" />
+                <input id="sim-h" type="range" min="5" max="100" value="45" oninput="updateSimLabels(); drawSimCanvas(0);" class="w-full accent-indigo-600" />
               </div>
               <div>
                 <label class="text-xs font-bold text-slate-600">Vận tốc đầu $v_0$: <span id="sim-v-val" class="text-indigo-600">20</span> m/s</label>
-                <input id="sim-v" type="range" min="5" max="40" value="20" oninput="updateSimLabels()" class="w-full accent-indigo-600" />
+                <input id="sim-v" type="range" min="5" max="40" value="20" oninput="updateSimLabels(); drawSimCanvas(0);" class="w-full accent-indigo-600" />
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-3">
@@ -1232,6 +1397,7 @@
               <ul class="text-sm text-slate-700 space-y-1">
                 <li>• Kết quả đo: $A = \\overline{A} \\pm \\Delta A$</li>
                 <li>• Cộng vận tốc: $\\vec{v}_{13} = \\vec{v}_{12} + \\vec{v}_{23}$</li>
+                <li>• Đồ thị $d-t$: độ dốc là vận tốc $v = \\frac{\\Delta d}{\\Delta t}$</li>
                 <li>• Biến đổi đều: $v = v_0 + at$; $s = v_0 t + \\frac{1}{2}at^2$; $v^2 - v_0^2 = 2as$</li>
                 <li>• Rơi tự do: $t = \\sqrt{\\frac{2h}{g}}$; $v = \\sqrt{2gh}$</li>
               </ul>
@@ -1241,8 +1407,9 @@
               <ul class="text-sm text-slate-700 space-y-1">
                 <li>• Ném ngang: $t = \\sqrt{\\frac{2h}{g}}$; $L = v_0 t$; $v = \\sqrt{v_0^2 + 2gh}$</li>
                 <li>• Hợp lực: $F = \\sqrt{F_1^2 + F_2^2 + 2F_1F_2\\cos\\alpha}$</li>
+                <li>• ĐL 1 Newton: Hợp lực bằng 0 → giữ nguyên trạng thái</li>
                 <li>• ĐL 2 Newton: $a = \\frac{F_{hl}}{m}$; $P = mg$</li>
-                <li>• ĐL 3 Newton: $\\vec{F}_{AB} = -\\vec{F}_{BA}$</li>
+                <li>• ĐL 3 Newton: $\\vec{F}_{AB} = -\\vec{F}_{BA}$ (đặt vào 2 vật khác nhau)</li>
               </ul>
             </div>
           </div>
@@ -1254,8 +1421,10 @@
     }
 
     function updateSimLabels() {
-      const h = Number(document.getElementById('sim-h')?.value || 45);
-      const v0 = Number(document.getElementById('sim-v')?.value || 20);
+      const hEl = document.getElementById('sim-h');
+      const vEl = document.getElementById('sim-v');
+      const h = hEl ? Number(hEl.value) : 45;
+      const v0 = vEl ? Number(vEl.value) : 20;
       const g = 10;
       const t = Math.sqrt((2 * h) / g);
       const L = v0 * t;
@@ -1263,38 +1432,46 @@
       const hv = document.getElementById('sim-h-val');
       const vv = document.getElementById('sim-v-val');
       const st = document.getElementById('sim-stats');
-      if (hv) hv.textContent = h;
-      if (vv) vv.textContent = v0;
-      if (st) st.textContent = `t = ${t.toFixed(2)} s  |  L = ${L.toFixed(1)} m  |  v = ${v.toFixed(1)} m/s`;
+      if (hv) {
+        hv.textContent = h;
+      }
+      if (vv) {
+        vv.textContent = v0;
+      }
+      if (st) {
+        st.textContent = `t = ${t.toFixed(2)} s  |  L = ${L.toFixed(1)} m  |  v = ${v.toFixed(1)} m/s`;
+      }
     }
 
-    function drawSimCanvas(progress = 0) {
+    function drawSimCanvas(progress) {
       const canvas = document.getElementById('sim-canvas');
-      if (!canvas) return;
+      if (!canvas) {
+        return;
+      }
       const rect = canvas.getBoundingClientRect();
       canvas.width = rect.width || 600;
       canvas.height = rect.height || 224;
       const ctx = canvas.getContext('2d');
-      const w = canvas.width, ch = canvas.height;
+      const w = canvas.width;
+      const ch = canvas.height;
       ctx.clearRect(0, 0, w, ch);
 
-      const h = Number(document.getElementById('sim-h')?.value || 45);
-      const v0 = Number(document.getElementById('sim-v')?.value || 20);
+      const h = Number((document.getElementById('sim-h') || { value: 45 }).value);
+      const v0 = Number((document.getElementById('sim-v') || { value: 20 }).value);
       const g = 10;
       const tMax = Math.sqrt((2 * h) / g);
       const LMax = v0 * tMax;
       const scaleY = (ch - 40) / 100;
       const scaleX = (w - 60) / Math.max(LMax, 120);
-      const ox = 30, groundY = ch - 20;
+      const ox = 30;
+      const groundY = ch - 20;
       const startY = groundY - h * scaleY;
 
-      // Ground & cliff
       ctx.fillStyle = '#94a3b8';
       ctx.fillRect(0, groundY, w, 20);
       ctx.fillStyle = '#64748b';
       ctx.fillRect(0, startY, ox, groundY - startY);
 
-      // Trajectory preview
       ctx.beginPath();
       ctx.strokeStyle = '#6366f1';
       ctx.setLineDash([4, 4]);
@@ -1303,13 +1480,16 @@
         const ti = (i / 40) * tMax;
         const px = ox + v0 * ti * scaleX;
         const py = startY + 0.5 * g * ti * ti * scaleY;
-        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        if (i === 0) {
+          ctx.moveTo(px, py);
+        } else {
+          ctx.lineTo(px, py);
+        }
       }
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Ball
-      const curT = progress * tMax;
+      const curT = (progress || 0) * tMax;
       const bx = ox + v0 * curT * scaleX;
       const by = startY + 0.5 * g * curT * curT * scaleY;
       ctx.beginPath();
@@ -1319,21 +1499,28 @@
     }
 
     let simAnimId = null;
+
     function runProjectileSim() {
       playSound('click');
-      if (simAnimId) cancelAnimationFrame(simAnimId);
+      if (simAnimId) {
+        cancelAnimationFrame(simAnimId);
+      }
       let start = null;
       function step(ts) {
-        if (!start) start = ts;
+        if (!start) {
+          start = ts;
+        }
         const p = Math.min(1, (ts - start) / 1200);
         drawSimCanvas(p);
-        if (p < 1) simAnimId = requestAnimationFrame(step);
+        if (p < 1) {
+          simAnimId = requestAnimationFrame(step);
+        }
       }
       simAnimId = requestAnimationFrame(step);
     }
 
     // =========================================================================
-    // 12. BẢNG XẾP HẠNG ONLINE & NỘP ĐIỂM GOOGLE SHEETS
+    // 13. BẢNG XẾP HẠNG ONLINE (GOOGLE SHEETS)
     // =========================================================================
     let lbData = [];
     let lbSelectedClass = 'ALL';
@@ -1363,7 +1550,6 @@
             </button>
           </div>
 
-          <!-- Form Nộp điểm -->
           <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-amber-200 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
@@ -1399,17 +1585,13 @@
             </div>
           </div>
 
-          <!-- Khu vực hiển thị Bảng xếp hạng -->
           <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-indigo-100 space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <h2 class="text-xl font-black text-slate-900">🏆 Bảng xếp hạng Top Học Sinh</h2>
               <div id="lb-class-filters" class="flex flex-wrap gap-1.5"></div>
             </div>
-
             <div id="lb-content" class="space-y-5">
-              <div class="py-10 text-center text-slate-500 text-sm font-semibold">
-                ⏳ Đang tải dữ liệu bảng xếp hạng...
-              </div>
+              <div class="py-10 text-center text-slate-500 text-sm font-semibold">⏳ Đang tải dữ liệu bảng xếp hạng...</div>
             </div>
           </div>
         </div>
@@ -1442,8 +1624,8 @@
       msgEl.textContent = 'Đang đồng bộ kết quả lên Google Sheets...';
 
       const payload = {
-        name,
-        cls,
+        name: name,
+        cls: cls,
         mastery: getMasteryPercent(),
         xp: state.xp,
         detail: getStudentDetailSummary()
@@ -1468,7 +1650,7 @@
       } catch (err) {
         playSound('wrong');
         msgEl.className = 'text-xs font-bold text-rose-600';
-        msgEl.textContent = '❌ Lỗi gửi điểm: Vui lòng kiểm tra kết nối mạng và thử lại.';
+        msgEl.textContent = '❌ Lỗi gửi điểm: Vui lòng kiểm tra kết nối mạng và quyền Apps Script (Anyone).';
       } finally {
         btn.disabled = false;
         btn.textContent = '🚀 Gửi điểm lên BXH';
@@ -1477,14 +1659,17 @@
 
     async function fetchLeaderboard(showToast) {
       const contentEl = document.getElementById('lb-content');
-      if (!contentEl) return;
+      if (!contentEl) {
+        return;
+      }
       if (showToast) {
         contentEl.innerHTML = `<div class="py-10 text-center text-slate-500 text-sm font-semibold">⏳ Đang làm mới dữ liệu...</div>`;
       }
-
       try {
         const res = await fetch(LEADERBOARD_API_URL);
-        if (!res.ok) throw new Error('Network error');
+        if (!res.ok) {
+          throw new Error('Network error');
+        }
         const list = await res.json();
         lbData = Array.isArray(list) ? list : [];
         renderLeaderboardList();
@@ -1493,7 +1678,7 @@
           <div class="py-10 text-center bg-rose-50 rounded-2xl border border-rose-200 p-4">
             <div class="text-2xl mb-2">📡</div>
             <div class="font-extrabold text-rose-700 text-sm">Không thể tải Bảng xếp hạng</div>
-            <div class="text-xs text-rose-600 mt-1">Vui lòng kiểm tra kết nối Internet rồi bấm "Làm mới BXH".</div>
+            <div class="text-xs text-rose-600 mt-1">Vui lòng kiểm tra kết nối Internet và quyền truy cập Apps Script.</div>
           </div>
         `;
       }
@@ -1508,10 +1693,14 @@
     function renderLeaderboardList() {
       const contentEl = document.getElementById('lb-content');
       const filtersEl = document.getElementById('lb-class-filters');
-      if (!contentEl || !filtersEl) return;
+      if (!contentEl || !filtersEl) {
+        return;
+      }
 
       const classes = Array.from(new Set(lbData.map(r => r.cls).filter(Boolean))).sort();
-      if (lbSelectedClass !== 'ALL' && !classes.includes(lbSelectedClass)) lbSelectedClass = 'ALL';
+      if (lbSelectedClass !== 'ALL' && !classes.includes(lbSelectedClass)) {
+        lbSelectedClass = 'ALL';
+      }
 
       filtersEl.innerHTML = `
         <button onclick="setLbFilter('ALL')" class="px-3 py-1 rounded-xl text-xs font-bold transition ${lbSelectedClass === 'ALL' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-indigo-50'}">
@@ -1532,9 +1721,8 @@
 
       const curName = (localStorage.getItem('vl10_student_name') || '').trim().toLowerCase();
       const curCls = (localStorage.getItem('vl10_student_cls') || '').trim().toLowerCase();
-
       const top3 = filtered.slice(0, 3);
-      const podiumOrder = [top3[1], top3[0], top3[2]].filter(Boolean); // Top 2 - Top 1 - Top 3
+      const podiumOrder = [top3[1], top3[0], top3[2]].filter(Boolean);
 
       const podiumHtml = `
         <div class="grid grid-cols-3 gap-2 sm:gap-4 items-end pt-2">
@@ -1548,7 +1736,7 @@
             return `
               <div class="rounded-2xl bg-gradient-to-b ${styleMap.bg} ${styleMap.h} ${styleMap.ring} p-3 text-center flex flex-col justify-center shadow-md">
                 <div class="text-2xl sm:text-3xl mb-1">${styleMap.medal}</div>
-                <div class="font-black text-xs sm:text-sm truncate" title="${item.name}">${item.name}</div>
+                <div class="font-black text-xs sm:text-sm truncate">${item.name}</div>
                 <div class="text-[10px] sm:text-xs font-bold opacity-85">${item.cls}</div>
                 <div class="mt-1.5 text-xs sm:text-sm font-black">${item.mastery}% · ${item.xp} XP</div>
               </div>
@@ -1595,60 +1783,436 @@
     }
 
     // =========================================================================
-    // 13. CHẾ ĐỘ THI THỬ 45 PHÚT CHUẨN MA TRẬN ĐẶC TẢ HK1
+    // 14. THI THỬ 45 PHÚT CHUẨN MA TRẬN (TỰ ĐỔI SỐ & TỰ CHẤM CẢ 4 PHẦN)
     // =========================================================================
     let examTimerId = null;
     let examSecondsLeft = 45 * 60;
     let currentExam = null;
-    let examAnswers = { mcq: {}, tf: {}, short: {}, essayChecks: {} };
+    let examAnswers = { mcq: {}, tf: {}, short: {}, essay: {} };
     let examSubmitted = false;
 
-    function pickRandom(arr, count) {
-      return shuffle(arr).slice(0, Math.min(count, arr.length));
+    function randomizeMcqItem(q) {
+      const g = 10;
+      if (q.id === 'm6') {
+        const v12 = randPick([18, 22, 25, 30, 36]);
+        const v23 = randPick([3, 4, 5, 6]);
+        const ansVal = v12 + v23;
+        const opts = shuffle([ansVal, v12 - v23, v12, Math.round(v12 / v23)]);
+        return Object.assign({}, q, {
+          q: `Một ca nô chạy xuôi dòng nước từ bến A đến bến B. Biết tốc độ của ca nô so với nước là $${v12}\\text{ km/h}$ và tốc độ dòng nước so với bờ là $${v23}\\text{ km/h}$. Tốc độ của ca nô so với bờ sông là`,
+          opts: opts.map(v => `$${v}\\text{ km/h}$`),
+          ans: opts.indexOf(ansVal),
+          exp: `Xuôi dòng (cùng chiều): $v_{13} = ${v12} + ${v23} = ${ansVal}\\text{ km/h}$.`
+        });
+      }
+      if (q.id === 'm12') {
+        const a = randPick([1.5, 2, 2.5, 3, 4]);
+        const t = randPick([4, 5, 6, 8]);
+        const v = a * t;
+        const wrong = Array.from(new Set([v, Math.max(1, v - a), a + t, v + 2]));
+        while (wrong.length < 4) {
+          wrong.push(v + wrong.length * 3);
+        }
+        const opts = shuffle(wrong.slice(0, 4));
+        return Object.assign({}, q, {
+          q: `Một xe máy đang dừng ở ngã tư thì bắt đầu tăng ga chuyển động thẳng nhanh dần đều với gia tốc $a = ${fmtNum(a)}\\text{ m/s}^2$. Vận tốc của xe máy sau $${t}\\text{ s}$ là`,
+          opts: opts.map(x => `$${fmtNum(x)}\\text{ m/s}$`),
+          ans: opts.indexOf(v),
+          exp: `$v = v_0 + at = 0 + ${fmtNum(a)} \\cdot ${t} = ${fmtNum(v)}\\text{ m/s}$.`
+        });
+      }
+      if (q.id === 'm14') {
+        const t = randPick([2, 3, 4, 5]);
+        const h = 0.5 * g * t * t;
+        const opts = shuffle([t, t + 1, t * 2, Math.max(1, t - 1)]);
+        return Object.assign({}, q, {
+          q: `Một vật nhỏ được thả rơi tự do không vận tốc đầu từ độ cao $h = ${h}\\text{ m}$ xuống đất. Lấy $g = 10\\text{ m/s}^2$. Thời gian từ lúc thả đến khi vật chạm đất là`,
+          opts: opts.map(x => `$${x}\\text{ s}$`),
+          ans: opts.indexOf(t),
+          exp: `$t = \\sqrt{\\frac{${2 * h}}{10}} = ${t}\\text{ s}$.`
+        });
+      }
+      if (q.id === 'm21') {
+        const t = randPick([1, 2, 3]);
+        const h = 0.5 * g * t * t;
+        const v0 = randPick([8, 10, 12, 15]);
+        const L = v0 * t;
+        const ansStr = `$${t}\\text{ s}$ và $${L}\\text{ m}$.`;
+        const opts = shuffle([
+          ansStr,
+          `$${t}\\text{ s}$ và $${Math.round(L / 2)}\\text{ m}$.`,
+          `$${t * 2}\\text{ s}$ và $${L * 2}\\text{ m}$.`,
+          `$${t + 1}\\text{ s}$ và $${v0 * (t + 1)}\\text{ m}$.`
+        ]);
+        return Object.assign({}, q, {
+          q: `Một quả bóng được ném ngang từ độ cao $h = ${h}\\text{ m}$ với vận tốc ban đầu $v_0 = ${v0}\\text{ m/s}$ ($g = 10\\text{ m/s}^2$). Thời gian rơi và tầm bay xa $L$ lần lượt là`,
+          opts: opts,
+          ans: opts.indexOf(ansStr),
+          exp: `$t = \\sqrt{\\frac{${2 * h}}{10}} = ${t}\\text{ s}$; $L = v_0 \\cdot t = ${v0} \\cdot ${t} = ${L}\\text{ m}$.`
+        });
+      }
+      if (q.id === 'm27') {
+        const f1 = randPick([30, 40, 50, 60]);
+        const f2 = randPick([20, 35, 50, 70]);
+        const ansVal = f1 + f2;
+        const opts = shuffle([ansVal, Math.abs(f1 - f2), Math.round((f1 + f2) / 2), ansVal + 20]);
+        return Object.assign({}, q, {
+          q: `Hai học sinh cùng đẩy một chiếc bàn theo cùng phương, cùng chiều với $F_1 = ${f1}\\text{ N}$ và $F_2 = ${f2}\\text{ N}$. Độ lớn hợp lực là`,
+          opts: opts.map(x => `$${x}\\text{ N}$`),
+          ans: opts.indexOf(ansVal),
+          exp: `Cùng chiều: $F = ${f1} + ${f2} = ${ansVal}\\text{ N}$.`
+        });
+      }
+      if (q.id === 'm28') {
+        const f1 = randPick([450, 500, 600, 720]);
+        const f2 = randPick([300, 380, 420, 480]);
+        const ansVal = Math.abs(f1 - f2);
+        const opts = shuffle([ansVal, f1 + f2, Math.round((f1 + f2) / 2), ansVal + 40]);
+        return Object.assign({}, q, {
+          q: `Hai đội kéo co tác dụng hai lực cùng phương, ngược chiều $F_1 = ${f1}\\text{ N}$ và $F_2 = ${f2}\\text{ N}$. Độ lớn hợp lực là`,
+          opts: opts.map(x => `$${x}\\text{ N}$`),
+          ans: opts.indexOf(ansVal),
+          exp: `Ngược chiều: $F = |${f1} - ${f2}| = ${ansVal}\\text{ N}$.`
+        });
+      }
+      if (q.id === 'm29') {
+        const pair = randPick([[6, 8, 10], [9, 12, 15], [12, 16, 20], [15, 20, 25], [30, 40, 50]]);
+        const f1 = pair[0];
+        const f2 = pair[1];
+        const f = pair[2];
+        const opts = shuffle([f, f1 + f2, Math.abs(f1 - f2), f + 4]);
+        return Object.assign({}, q, {
+          q: `Một vật chịu hai lực đồng quy vuông góc ($\\alpha = 90^\\circ$) có độ lớn $F_1 = ${f1}\\text{ N}$ và $F_2 = ${f2}\\text{ N}$. Độ lớn hợp lực $F$ là`,
+          opts: opts.map(x => `$${x}\\text{ N}$`),
+          ans: opts.indexOf(f),
+          exp: `$F = \\sqrt{${f1}^2 + ${f2}^2} = ${f}\\text{ N}$.`
+        });
+      }
+      if (q.id === 'm30') {
+        const P = randPick([40, 50, 65, 80, 120]);
+        const opts = shuffle([P, 0, P / 2, P * 2]);
+        return Object.assign({}, q, {
+          q: `Một vật có trọng lượng $P = ${P}\\text{ N}$ được treo đứng yên vào sợi dây thẳng đứng. Khi cân bằng, lực căng $T$ của dây có độ lớn bằng`,
+          opts: opts.map(x => `$${x}\\text{ N}$`),
+          ans: opts.indexOf(P),
+          exp: `Vật cân bằng nên $T = P = ${P}\\text{ N}$.`
+        });
+      }
+      return Object.assign({}, q);
+    }
+
+    function randomizeShortItem(q) {
+      const g = 10;
+      if (q.id === 's1') {
+        const a = randPick([2, 3, 4, 5]);
+        const t = randPick([4, 5, 6, 8]);
+        const v0 = a * t;
+        return Object.assign({}, q, {
+          q: `Ô tô đang chạy $${v0}\\text{ m/s}$ thì hãm phanh chậm dần đều với độ lớn gia tốc $${a}\\text{ m/s}^2$. Thời gian đến khi dừng hẳn là bao nhiêu giây?`,
+          ans: t,
+          exp: `$t = \\frac{v_0}{|a|} = \\frac{${v0}}{${a}} = ${t}\\text{ s}$.`
+        });
+      }
+      if (q.id === 's2') {
+        const t = randPick([2, 3, 4, 5]);
+        const h = 0.5 * g * t * t;
+        return Object.assign({}, q, {
+          q: `Vật nhỏ thả rơi tự do từ độ cao $h = ${h}\\text{ m}$ ($g = 10\\text{ m/s}^2$). Thời gian chạm đất là bao nhiêu giây?`,
+          ans: t,
+          exp: `$t = \\sqrt{\\frac{${2 * h}}{10}} = ${t}\\text{ s}$.`
+        });
+      }
+      if (q.id === 's3') {
+        const m = randPick([4, 5, 6, 8, 10]);
+        const a = randPick([2, 3, 4, 5]);
+        const F = m * a;
+        return Object.assign({}, q, {
+          q: `Lực $F = ${F}\\text{ N}$ tác dụng lên vật $m = ${m}\\text{ kg}$ trên mặt nhẵn. Gia tốc thu được bằng bao nhiêu $\\text{m/s}^2$?`,
+          ans: a,
+          exp: `$a = \\frac{F}{m} = \\frac{${F}}{${m}} = ${a}\\text{ m/s}^2$.`
+        });
+      }
+      if (q.id === 's4') {
+        const m = randPick([10, 12, 15, 20]);
+        const a = randPick([1.5, 2, 2.5, 3]);
+        const F = m * a;
+        return Object.assign({}, q, {
+          q: `Tác dụng lực ngang vào thùng $m = ${m}\\text{ kg}$ trên sàn nhẵn thu được gia tốc $a = ${fmtNum(a)}\\text{ m/s}^2$. Độ lớn lực đẩy bằng bao nhiêu N?`,
+          ans: F,
+          exp: `$F = m \\cdot a = ${m} \\cdot ${fmtNum(a)} = ${fmtNum(F)}\\text{ N}$.`
+        });
+      }
+      if (q.id === 's5') {
+        const m = randPick([10, 15, 20, 25]);
+        const a = randPick([2, 2.5, 4]);
+        const F = m * a;
+        return Object.assign({}, q, {
+          q: `Lực $F = ${fmtNum(F)}\\text{ N}$ truyền cho xe lăn gia tốc $a = ${fmtNum(a)}\\text{ m/s}^2$ trên bàn nhẵn. Khối lượng xe lăn bằng bao nhiêu kg?`,
+          ans: m,
+          exp: `$m = \\frac{F}{a} = \\frac{${fmtNum(F)}}{${fmtNum(a)}} = ${m}\\text{ kg}$.`
+        });
+      }
+      if (q.id === 's6') {
+        const pair = randPick([[30, 40, 50], [60, 80, 100], [90, 120, 150]]);
+        return Object.assign({}, q, {
+          q: `Hai lực đồng quy vuông góc $F_1 = ${pair[0]}\\text{ N}$, $F_2 = ${pair[1]}\\text{ N}$. Độ lớn hợp lực bằng bao nhiêu N?`,
+          ans: pair[2],
+          exp: `$F = \\sqrt{${pair[0]}^2 + ${pair[1]}^2} = ${pair[2]}\\text{ N}$.`
+        });
+      }
+      if (q.id === 's7') {
+        const f1 = randPick([20, 30, 40]);
+        const f2 = randPick([30, 40, 50]);
+        const ans = Number(Math.sqrt(f1 * f1 + f2 * f2 + f1 * f2).toFixed(1));
+        return Object.assign({}, q, {
+          q: `Hai lực đồng quy $F_1 = ${f1}\\text{ N}$, $F_2 = ${f2}\\text{ N}$ hợp góc $60^\\circ$. Độ lớn hợp lực (làm tròn 1 chữ số thập phân)?`,
+          ans: ans,
+          tol: 0.2,
+          exp: `$F = \\sqrt{${f1}^2 + ${f2}^2 + ${f1 * f2}} \\approx ${fmtNum(ans)}\\text{ N}$.`
+        });
+      }
+      if (q.id === 's8') {
+        const f = randPick([40, 50, 60, 80, 100]);
+        return Object.assign({}, q, {
+          q: `Hai lực đồng quy $F_1 = F_2 = ${f}\\text{ N}$ hợp nhau góc $120^\\circ$. Độ lớn hợp lực bằng bao nhiêu N?`,
+          ans: f,
+          exp: `Hai lực bằng nhau hợp góc $120^\\circ$ nên $F = F_1 = ${f}\\text{ N}$.`
+        });
+      }
+      if (q.id === 's9') {
+        const t = randPick([2, 3]);
+        const h = 0.5 * g * t * t;
+        const v0 = randPick([10, 12, 15, 20]);
+        const L = v0 * t;
+        return Object.assign({}, q, {
+          q: `Ném ngang quả bóng từ độ cao $h = ${h}\\text{ m}$, chạm sân cách điểm ném theo phương ngang $L = ${L}\\text{ m}$ ($g = 10\\text{ m/s}^2$). Tốc độ ném đầu $v_0$ bằng bao nhiêu m/s?`,
+          ans: v0,
+          exp: `$t = ${t}\\text{ s} \\Rightarrow v_0 = \\frac{${L}}{${t}} = ${v0}\\text{ m/s}$.`
+        });
+      }
+      if (q.id === 's10') {
+        const t = randPick([1, 2, 3]);
+        const h = 0.5 * g * t * t;
+        const v0 = randPick([8, 10, 12, 15]);
+        const L = v0 * t;
+        return Object.assign({}, q, {
+          q: `Từ độ cao $h = ${h}\\text{ m}$ ném ngang với $v_0 = ${v0}\\text{ m/s}$ ($g = 10\\text{ m/s}^2$). Tầm bay xa $L$ bằng bao nhiêu m?`,
+          ans: L,
+          exp: `$t = ${t}\\text{ s} \\Rightarrow L = ${v0} \\cdot ${t} = ${L}\\text{ m}$.`
+        });
+      }
+      return Object.assign({}, q);
+    }
+
+    function randomizeEssayItem(e) {
+      const g = 10;
+      if (e.id === 'e4') {
+        const f1 = randPick([120, 150, 180, 200]);
+        const f2 = randPick([200, 240, 250, 300]);
+        const fms = randPick([50, 60, 80, 100]);
+        const sSame = f1 + f2;
+        const sOpp = f2 - fms;
+        return Object.assign({}, e, {
+          prompt: `Một thùng hàng đặt trên sàn ngang chịu tác dụng đồng thời của hai lực theo phương nằm ngang:\na) Trường hợp 1: Hai người cùng kéo thùng hàng theo cùng một chiều với các lực $F_1 = ${f1}\\text{ N}$ và $F_2 = ${f2}\\text{ N}$. Hãy biểu diễn các lực và tính độ lớn hợp lực $F$ tác dụng lên thùng hàng.\nb) Trường hợp 2: Một người kéo thùng hàng về phía trước với lực $F_1 = ${f2}\\text{ N}$, lực ma sát của mặt sàn cản trở chuyển động ngược chiều kéo có độ lớn $F_{ms} = ${fms}\\text{ N}$. Tính độ lớn hợp lực tác dụng lên thùng hàng.`,
+          steps: [
+            { label: 'Ý a) Hợp lực TH1 (cùng chiều)', hint: '$F = F_1 + F_2$', ans: sSame, unit: 'N' },
+            { label: 'Ý b) Hợp lực TH2 (ngược chiều)', hint: '$F = |F_1 - F_{ms}|$', ans: sOpp, unit: 'N' }
+          ],
+          sample: `TH1: $F = ${f1} + ${f2} = ${sSame}\\text{ N}$. TH2: $F = ${f2} - ${fms} = ${sOpp}\\text{ N}$.`,
+          rubric: ['Vẽ đúng hình biểu diễn lực TH1', `Tính đúng $${sSame}\\text{ N}$`, 'Vẽ đúng hình TH2', `Tính đúng $${sOpp}\\text{ N}$`]
+        });
+      }
+      if (e.id === 'e5') {
+        const pair = randPick([[300, 400, 500], [600, 800, 1000], [900, 1200, 1500]]);
+        const f1 = pair[0];
+        const f2 = pair[1];
+        const f = pair[2];
+        return Object.assign({}, e, {
+          prompt: `Một sà lan chở hàng trên kênh thẳng được hai tàu kéo tác dụng hai lực đồng quy $\\vec{F}_1$ và $\\vec{F}_2$ có phương vuông góc với nhau ($\\alpha = 90^\\circ$). Biết độ lớn của hai lực kéo lần lượt là $F_1 = ${f1}\\text{ N}$ và $F_2 = ${f2}\\text{ N}$. Hãy vẽ hình biểu diễn quy tắc tổng hợp lực và tính độ lớn của hợp lực $F$ do hai tàu kéo tác dụng lên sà lan.`,
+          steps: [
+            { label: 'Bước 1: Tính $F_1^2 + F_2^2$', hint: `$${f1}^2 + ${f2}^2$`, ans: f * f, unit: 'N²' },
+            { label: 'Bước 2: Độ lớn hợp lực $F$', hint: '$F = \\sqrt{F_1^2 + F_2^2}$', ans: f, unit: 'N' }
+          ],
+          sample: `$F = \\sqrt{${f1}^2 + ${f2}^2} = ${f}\\text{ N}$.`,
+          rubric: ['Vẽ hình chữ nhật tổng hợp lực', 'Viết đúng công thức Pythagore', 'Thế số chính xác', `Tính đúng $${f}\\text{ N}$`]
+        });
+      }
+      if (e.id === 'e6') {
+        const pair = randPick([[300, 500, 700], [600, 1000, 1400], [150, 250, 350]]);
+        const f1 = pair[0];
+        const f2 = pair[1];
+        const f = pair[2];
+        return Object.assign({}, e, {
+          prompt: `Hai dây cáp cùng kéo một kiện hàng tại một điểm đồng quy $O$ trên mặt sàn ngang. Biết phương của hai dây cáp hợp với nhau một góc $\\alpha = 60^\\circ$ và lực kéo của hai dây có độ lớn lần lượt là $F_1 = ${f1}\\text{ N}$ và $F_2 = ${f2}\\text{ N}$. Hãy vẽ hình biểu diễn quy tắc hình bình hành và tính độ lớn của hợp lực kéo $F$ tác dụng lên kiện hàng.`,
+          steps: [
+            { label: 'Bước 1: Tính $2 F_1 F_2 \\cos 60^\\circ$', hint: '$\\cos 60^\\circ = 0,5$', ans: f1 * f2, unit: 'N²' },
+            { label: 'Bước 2: Độ lớn hợp lực $F$', hint: '$F = \\sqrt{F_1^2 + F_2^2 + F_1 F_2}$', ans: f, unit: 'N' }
+          ],
+          sample: `$F = \\sqrt{${f1}^2 + ${f2}^2 + 2\\cdot${f1}\\cdot${f2}\\cdot\\cos 60^\\circ} = ${f}\\text{ N}$.`,
+          rubric: ['Vẽ đúng hình bình hành', 'Viết đúng công thức tổng quát', 'Thế đúng $\\cos 60^\\circ = 0,5$', `Tính đúng $${f}\\text{ N}$`]
+        });
+      }
+      if (e.id === 'e7') {
+        const t = randPick([2, 3, 4]);
+        const h = 0.5 * g * t * t;
+        const v0 = randPick([15, 20, 25]);
+        const L = v0 * t;
+        const v = Number(Math.sqrt(v0 * v0 + 2 * g * h).toFixed(1));
+        return Object.assign({}, e, {
+          prompt: `Từ đỉnh một vách đá dựng đứng cao $h = ${h}\\text{ m}$ so với mặt nước biển, một thiết bị khảo sát được phóng ra theo phương nằm ngang với vận tốc ban đầu $v_0 = ${v0}\\text{ m/s}$. Lấy gia tốc rơi tự do $g = 10\\text{ m/s}^2$ và bỏ qua sức cản của không khí.\na) Tính thời gian chuyển động của thiết bị từ lúc phóng đến khi chạm mặt nước và tầm bay xa $L$ của thiết bị theo phương ngang.\nb) Tính độ lớn vận tốc của thiết bị ngay trước khi chạm mặt nước (kết quả làm tròn đến một chữ số thập phân).`,
+          steps: [
+            { label: 'Thời gian rơi $t$', hint: '$t = \\sqrt{2h/g}$', ans: t, unit: 's' },
+            { label: 'Tầm bay xa $L$', hint: '$L = v_0 \\cdot t$', ans: L, unit: 'm' },
+            { label: 'Vận tốc chạm nước $v$', hint: '$v = \\sqrt{v_0^2 + 2gh}$', ans: v, tol: 0.2, unit: 'm/s' }
+          ],
+          sample: `$t = ${t}\\text{ s}$, $L = ${L}\\text{ m}$, $v \\approx ${fmtNum(v)}\\text{ m/s}$.`,
+          rubric: ['Viết đúng công thức $t$', `Tính đúng $t = ${t}\\text{ s}$`, `Tính đúng $L = ${L}\\text{ m}$`, `Tính đúng $v \\approx ${fmtNum(v)}\\text{ m/s}$`]
+        });
+      }
+      if (e.id === 'e8') {
+        const t = randPick([2, 3, 4, 5]);
+        const h = 0.5 * g * t * t;
+        const v0 = randPick([20, 30, 40]);
+        const L = v0 * t;
+        const v = Number(Math.sqrt(v0 * v0 + 2 * g * h).toFixed(1));
+        return Object.assign({}, e, {
+          prompt: `Một máy bay trực thăng cứu hộ đang bay ngang ở độ cao $h = ${h}\\text{ m}$ so với mặt đất phẳng với tốc độ không đổi $v_0 = ${v0}\\text{ m/s}$ thì thả một thùng hàng cứu trợ. Lấy $g = 10\\text{ m/s}^2$ và bỏ qua sức cản của không khí.\na) Tính thời gian từ lúc thả thùng hàng đến khi thùng hàng chạm đất và tầm bay xa $L$ của thùng hàng theo phương ngang.\nb) Tính độ lớn vận tốc của thùng hàng ngay trước khi chạm đất.`,
+          steps: [
+            { label: 'Thời gian rơi $t$', hint: '$t = \\sqrt{2h/g}$', ans: t, unit: 's' },
+            { label: 'Tầm bay xa $L$', hint: '$L = v_0 \\cdot t$', ans: L, unit: 'm' },
+            { label: 'Vận tốc chạm đất $v$', hint: '$v = \\sqrt{v_0^2 + 2gh}$', ans: v, tol: 0.2, unit: 'm/s' }
+          ],
+          sample: `$t = ${t}\\text{ s}$, $L = ${L}\\text{ m}$, $v \\approx ${fmtNum(v)}\\text{ m/s}$.`,
+          rubric: [`Tính đúng $t = ${t}\\text{ s}$`, `Tính đúng $L = ${L}\\text{ m}$`, 'Viết đúng công thức $v$', `Tính đúng $v \\approx ${fmtNum(v)}\\text{ m/s}$`]
+        });
+      }
+      if (e.id === 'e9') {
+        const t = randPick([2, 3]);
+        const h = 0.5 * g * t * t;
+        const L = randPick([15, 24, 30]);
+        const v0 = Number((L / t).toFixed(1));
+        const v = Number(Math.sqrt(v0 * v0 + 2 * g * h).toFixed(1));
+        return Object.assign({}, e, {
+          prompt: `Từ ban công một tòa nhà ở độ cao $h = ${h}\\text{ m}$ so với mặt sân phẳng, một học sinh ném một quả bóng theo phương nằm ngang. Quả bóng chạm mặt sân tại vị trí cách chân tường theo phương ngang một đoạn $L = ${L}\\text{ m}$. Lấy $g = 10\\text{ m/s}^2$ và bỏ qua sức cản của không khí.\na) Tính thời gian quả bóng rơi trong không khí và tốc độ ném ban đầu $v_0$ của quả bóng.\nb) Tính độ lớn vận tốc của quả bóng ngay trước khi chạm mặt sân.`,
+          steps: [
+            { label: 'Thời gian rơi $t$', hint: '$t = \\sqrt{2h/g}$', ans: t, unit: 's' },
+            { label: 'Tốc độ ném đầu $v_0$', hint: '$v_0 = L/t$', ans: v0, unit: 'm/s' },
+            { label: 'Vận tốc chạm sân $v$', hint: '$v = \\sqrt{v_0^2 + 2gh}$', ans: v, tol: 0.2, unit: 'm/s' }
+          ],
+          sample: `$t = ${t}\\text{ s}$, $v_0 = ${fmtNum(v0)}\\text{ m/s}$, $v \\approx ${fmtNum(v)}\\text{ m/s}$.`,
+          rubric: [`Tính đúng $t = ${t}\\text{ s}$`, `Tính đúng $v_0 = ${fmtNum(v0)}\\text{ m/s}$`, 'Viết đúng công thức $v$', `Tính đúng $v \\approx ${fmtNum(v)}\\text{ m/s}$`]
+        });
+      }
+      if (e.id === 'e10') {
+        const m = randPick([25, 40, 50, 60]);
+        const a = randPick([1.5, 2, 2.5, 3]);
+        const F = m * a;
+        const t = randPick([4, 6, 8]);
+        const v = a * t;
+        const s = 0.5 * a * t * t;
+        return Object.assign({}, e, {
+          prompt: `Một xe đẩy hàng có khối lượng $m = ${m}\\text{ kg}$ bắt đầu chuyển động từ trạng thái đứng yên ($v_0 = 0$) trên mặt sàn nằm ngang nhẵn (bỏ qua ma sát và lực cản). Người công nhân tác dụng vào xe một lực đẩy duy nhất không đổi $F = ${fmtNum(F)}\\text{ N}$ theo phương nằm ngang.\na) Áp dụng Định luật 2 Newton, tính gia tốc $a$ của xe đẩy.\nb) Tính vận tốc $v$ và quãng đường $s$ mà xe đẩy đi được sau $${t}\\text{ s}$ kể từ lúc bắt đầu đẩy.`,
+          steps: [
+            { label: 'Gia tốc $a$', hint: '$a = F/m$', ans: a, unit: 'm/s²' },
+            { label: `Vận tốc sau $${t}\\text{ s}$`, hint: '$v = v_0 + at$', ans: v, unit: 'm/s' },
+            { label: `Quãng đường sau $${t}\\text{ s}$`, hint: '$s = \\frac{1}{2}at^2$', ans: s, unit: 'm' }
+          ],
+          sample: `$a = ${fmtNum(a)}\\text{ m/s}^2$, $v = ${fmtNum(v)}\\text{ m/s}$, $s = ${fmtNum(s)}\\text{ m}$.`,
+          rubric: ['Áp dụng đúng ĐL 2 Newton', `Tính đúng $a = ${fmtNum(a)}\\text{ m/s}^2$`, `Tính đúng $v = ${fmtNum(v)}\\text{ m/s}$`, `Tính đúng $s = ${fmtNum(s)}\\text{ m}$`]
+        });
+      }
+      if (e.id === 'e11') {
+        const m = randPick([1000, 1200, 1500]);
+        const aAbs = randPick([2, 4, 5]);
+        const t = randPick([4, 5]);
+        const v0 = aAbs * t;
+        const fc = m * aAbs;
+        const s = 0.5 * v0 * t;
+        const a2 = randPick([1.5, 2]);
+        const fms = 500;
+        const fk = m * a2 + fms;
+        const t2 = 10;
+        const s2 = 0.5 * a2 * t2 * t2;
+        return Object.assign({}, e, {
+          prompt: `Một ô tô con có khối lượng $m = ${m}\\text{ kg}$ đang chuyển động thẳng trên mặt đường nằm ngang:\na) Khi ô tô đang chạy với vận tốc $v_0 = ${v0}\\text{ m/s}$ thì tài xế tắt máy và đạp phanh. Trong quá trình phanh, xe chỉ chịu tác dụng của một lực cản không đổi $F_c = ${fc}\\text{ N}$ ngược chiều chuyển động. Áp dụng Định luật 2 Newton, hãy tính gia tốc của xe, thời gian hãm phanh và quãng đường xe đi được cho đến khi dừng hẳn.\nb) Sau khi dừng lại, ô tô bắt đầu khởi hành trở lại từ trạng thái nghỉ ($v'_0 = 0$) dưới tác dụng của lực kéo động cơ $F_k = ${fk}\\text{ N}$ theo phương ngang và lực ma sát cản trở chuyển động là $F_{ms} = ${fms}\\text{ N}$. Tính gia tốc mới của ô tô và quãng đường xe đi được sau $${t2}\\text{ s}$ tăng tốc.`,
+          steps: [
+            { label: 'Độ lớn gia tốc hãm phanh', hint: '$|a| = F_c/m$', ans: aAbs, unit: 'm/s²' },
+            { label: 'Thời gian hãm phanh', hint: '$t = v_0/|a|$', ans: t, unit: 's' },
+            { label: 'Quãng đường hãm phanh', hint: '$s = v_0^2/(2|a|)$', ans: s, unit: 'm' },
+            { label: 'Gia tốc khi khởi hành lại', hint: '$a\' = (F_k - F_{ms})/m$', ans: a2, unit: 'm/s²' },
+            { label: `Quãng đường sau $${t2}\\text{ s}$`, hint: '$s\' = \\frac{1}{2}a\'t^2$', ans: s2, unit: 'm' }
+          ],
+          sample: `Hãm phanh: $a = -${aAbs}\\text{ m/s}^2, t = ${t}\\text{ s}, s = ${fmtNum(s)}\\text{ m}$. Khởi hành: $a' = ${fmtNum(a2)}\\text{ m/s}^2, s' = ${fmtNum(s2)}\\text{ m}$.`,
+          rubric: [`Tính đúng $a = -${aAbs}\\text{ m/s}^2$`, `Tính đúng $t = ${t}\\text{ s}, s = ${fmtNum(s)}\\text{ m}$`, `Tính đúng $a' = ${fmtNum(a2)}\\text{ m/s}^2$`, `Tính đúng $s' = ${fmtNum(s2)}\\text{ m}$`]
+        });
+      }
+      if (e.id === 'e12') {
+        const m = randPick([400, 500, 600]);
+        const a1 = randPick([1, 2]);
+        const fms = 200;
+        const fk = m * a1 + fms;
+        const t1 = 10;
+        const v1 = a1 * t1;
+        const s1 = 0.5 * a1 * t1 * t1;
+        const s2 = randPick([50, 80, 100]);
+        const S = s1 + s2;
+        const a2Abs = Number(((v1 * v1) / (2 * s2)).toFixed(2));
+        const fc = Number((m * a2Abs).toFixed(1));
+        return Object.assign({}, e, {
+          prompt: `Một xe kéo hàng có khối lượng $m = ${m}\\text{ kg}$ bắt đầu chuyển động từ trạng thái nghỉ ($v_0 = 0$) trên mặt sàn nhà kho nằm ngang. Trong giai đoạn đầu (từ $t = 0$ đến $t_1 = ${t1}\\text{ s}$), động cơ xe tạo ra lực kéo $F_k = ${fk}\\text{ N}$ theo phương nằm ngang, đồng thời xe chịu tác dụng của lực ma sát có độ lớn không đổi $F_{ms} = ${fms}\\text{ N}$ ngược chiều chuyển động.\na) Áp dụng Định luật 2 Newton, tính gia tốc $a_1$ của xe và vận tốc $v_1$, quãng đường $S_1$ mà xe đi được sau $${t1}\\text{ s}$ đầu tiên.\nb) Đúng vào thời điểm $t_1 = ${t1}\\text{ s}$, xe đi vào khu vực tập kết hàng nên người lái tắt máy ($F_k = 0$) và rà phanh làm xe chuyển động chậm dần đều chỉ dưới tác dụng của một lực cản tổng cộng $F_c$ không đổi ngược chiều chuyển động. Biết tổng quãng đường xe đi được kể từ lúc khởi hành ($t = 0$) đến khi dừng lại hẳn là $S = ${S}\\text{ m}$. Tính gia tốc $a_2$ trong giai đoạn hãm phanh và độ lớn của lực cản $F_c$.`,
+          steps: [
+            { label: 'Gia tốc $a_1$ giai đoạn đầu', hint: '$a_1 = (F_k - F_{ms})/m$', ans: a1, unit: 'm/s²' },
+            { label: 'Vận tốc $v_1$', hint: '$v_1 = a_1 t_1$', ans: v1, unit: 'm/s' },
+            { label: 'Quãng đường $S_1$', hint: '$S_1 = \\frac{1}{2}a_1 t_1^2$', ans: s1, unit: 'm' },
+            { label: 'Quãng đường hãm phanh $S_2$', hint: '$S_2 = S - S_1$', ans: s2, unit: 'm' },
+            { label: 'Độ lớn gia tốc $|a_2|$', hint: '$|a_2| = v_1^2/(2S_2)$', ans: a2Abs, tol: 0.1, unit: 'm/s²' },
+            { label: 'Độ lớn lực cản $F_c$', hint: '$F_c = m\\cdot |a_2|$', ans: fc, tol: 1, unit: 'N' }
+          ],
+          sample: `GĐ1: $a_1 = ${a1}\\text{ m/s}^2, v_1 = ${v1}\\text{ m/s}, S_1 = ${s1}\\text{ m}$. GĐ2: $S_2 = ${s2}\\text{ m}, a_2 = -${fmtNum(a2Abs, 2)}\\text{ m/s}^2, F_c = ${fmtNum(fc)}\\text{ N}$.`,
+          rubric: [`Tính đúng $a_1 = ${a1}\\text{ m/s}^2, v_1 = ${v1}\\text{ m/s}$`, `Tính đúng $S_1 = ${s1}\\text{ m}$`, `Tính đúng $S_2 = ${s2}\\text{ m}, a_2 = -${fmtNum(a2Abs, 2)}\\text{ m/s}^2$`, `Tính đúng $F_c = ${fmtNum(fc)}\\text{ N}$`]
+        });
+      }
+      return Object.assign({}, e);
     }
 
     function generateMockExam() {
-      // Phần I: 16 câu TNKQ (12 Biết, 4 Hiểu) = 4,0 điểm (0,25đ/câu)
       const byIds = (ids) => MCQ_QUESTIONS.filter(q => ids.includes(q.id));
       const p1 = [
-        ...pickRandom(byIds(['m1', 'm2', 'm3', 'm4']), 2),   // B1-3: 2 NB
-        ...pickRandom(byIds(['m5', 'm7']), 1),               // B4-7: 1 NB
-        ...pickRandom(byIds(['m6', 'm8']), 1),               // B4-7: 1 TH
-        ...pickRandom(byIds(['m9', 'm10', 'm11', 'm13']), 2),// B8-10: 2 NB
-        ...pickRandom(byIds(['m12', 'm14']), 1),             // B8-10: 1 TH
-        ...pickRandom(byIds(['m19', 'm20', 'm21']), 1),      // B12: 1 TH
-        ...pickRandom(byIds(['m23', 'm24', 'm25', 'm26']), 2),// B13: 2 NB
-        ...pickRandom(byIds(['m27', 'm28', 'm29', 'm30']), 1),// B13: 1 TH
-        ...pickRandom(byIds(['m31', 'm32', 'm33', 'm34']), 2),// B14: 2 NB
-        ...pickRandom(byIds(['m37', 'm38', 'm39']), 1),      // B15: 1 NB
-        ...pickRandom(byIds(['m46', 'm47', 'm48']), 2)       // B16: 2 NB
-      ];
+        ...pickRandom(byIds(['m1', 'm2', 'm3', 'm4']), 2),
+        ...pickRandom(byIds(['m5', 'm7']), 1),
+        ...pickRandom(byIds(['m6', 'm8']), 1),
+        ...pickRandom(byIds(['m9', 'm10', 'm11', 'm13']), 2),
+        ...pickRandom(byIds(['m12', 'm14']), 1),
+        ...pickRandom(byIds(['m19', 'm20', 'm21']), 1),
+        ...pickRandom(byIds(['m23', 'm24', 'm25', 'm26']), 2),
+        ...pickRandom(byIds(['m27', 'm28', 'm29', 'm30']), 1),
+        ...pickRandom(byIds(['m31', 'm32', 'm33', 'm34']), 2),
+        ...pickRandom(byIds(['m37', 'm38', 'm39']), 1),
+        ...pickRandom(byIds(['m46', 'm47', 'm48']), 2)
+      ].map(randomizeMcqItem);
 
-      // Phần II: 2 câu Đúng/Sai (8 ý) = 2,0 điểm (1 câu B12 + 1 câu B15)
       const p2 = [
         ...pickRandom(TF_QUESTIONS.filter(q => ['tf1', 'tf2'].includes(q.id)), 1),
         ...pickRandom(TF_QUESTIONS.filter(q => ['tf3', 'tf4', 'tf5'].includes(q.id)), 1)
       ];
 
-      // Phần III: 4 câu Trả lời ngắn = 1,0 điểm (0,25đ/câu)
       const sByIds = (ids) => SHORT_QUESTIONS.filter(q => ids.includes(q.id));
       const p3 = [
-        ...pickRandom(sByIds(['s1', 's2']), 1),              // B8-10: 1 TH
-        ...pickRandom(sByIds(['s9', 's10']), 1),             // B12: 1 VD
-        ...pickRandom(sByIds(['s6', 's7', 's8']), 1),        // B13: 1 VD
-        ...pickRandom(sByIds(['s3', 's4', 's5']), 1)         // B15: 1 TH
-      ];
+        ...pickRandom(sByIds(['s1', 's2']), 1),
+        ...pickRandom(sByIds(['s9', 's10']), 1),
+        ...pickRandom(sByIds(['s6', 's7', 's8']), 1),
+        ...pickRandom(sByIds(['s3', 's4', 's5']), 1)
+      ].map(randomizeShortItem);
 
-      // Phần IV: 4 câu Tự luận = 3,0 điểm (mỗi dạng 1 bài = 0,75đ)
       const p4 = [
-        ...pickRandom(ESSAY_QUESTIONS.filter(q => q.form === 1), 1), // Bài 1 (B14)
-        ...pickRandom(ESSAY_QUESTIONS.filter(q => q.form === 2), 1), // Bài 2 (B13)
-        ...pickRandom(ESSAY_QUESTIONS.filter(q => q.form === 3), 1), // Bài 3 (B12)
-        ...pickRandom(ESSAY_QUESTIONS.filter(q => q.form === 4), 1)  // Bài 4 (B15)
-      ];
+        ...pickRandom(ESSAY_QUESTIONS.filter(q => q.form === 1), 1),
+        ...pickRandom(ESSAY_QUESTIONS.filter(q => q.form === 2), 1),
+        ...pickRandom(ESSAY_QUESTIONS.filter(q => q.form === 3), 1),
+        ...pickRandom(ESSAY_QUESTIONS.filter(q => q.form === 4), 1)
+      ].map(randomizeEssayItem);
 
       const code = Math.floor(100 + Math.random() * 900);
-      return { code, p1, p2, p3, p4 };
+      return { code: code, p1: p1, p2: p2, p3: p3, p4: p4 };
     }
 
     function stopExamTimer() {
@@ -1668,18 +2232,23 @@
       playSound('click');
       stopExamTimer();
       currentExam = generateMockExam();
-      examAnswers = { mcq: {}, tf: {}, short: {}, essayChecks: {} };
+      examAnswers = { mcq: {}, tf: {}, short: {}, essay: {} };
       examSubmitted = false;
       examSecondsLeft = 45 * 60;
+      renderMockExam(false);
 
-      renderMockExam();
-      examTimerId = setInterval(() => {
-        if (examSubmitted) { stopExamTimer(); return; }
-        examSecondsLeft--;
+      examTimerId = setInterval(function () {
+        if (examSubmitted) {
+          stopExamTimer();
+          return;
+        }
+        examSecondsLeft -= 1;
         const tEl = document.getElementById('exam-timer');
         if (tEl) {
           tEl.textContent = formatExamTime(Math.max(0, examSecondsLeft));
-          if (examSecondsLeft <= 300) tEl.classList.add('text-rose-600', 'animate-pulse');
+          if (examSecondsLeft <= 300) {
+            tEl.classList.add('text-rose-600', 'animate-pulse');
+          }
         }
         if (examSecondsLeft <= 0) {
           stopExamTimer();
@@ -1689,7 +2258,9 @@
     }
 
     function selectExamMcq(qId, optIdx) {
-      if (examSubmitted) return;
+      if (examSubmitted) {
+        return;
+      }
       playSound('click');
       examAnswers.mcq[qId] = optIdx;
       document.querySelectorAll(`[data-mcq-q="${qId}"]`).forEach(btn => {
@@ -1703,7 +2274,9 @@
     }
 
     function selectExamTF(tfKey, val) {
-      if (examSubmitted) return;
+      if (examSubmitted) {
+        return;
+      }
       playSound('click');
       examAnswers.tf[tfKey] = val;
       const btnT = document.getElementById(`btn-t-${tfKey}`);
@@ -1715,75 +2288,103 @@
     }
 
     function updateExamShort(qId, val) {
-      if (examSubmitted) return;
+      if (examSubmitted) {
+        return;
+      }
       examAnswers.short[qId] = val;
     }
 
-    function toggleExamRubric(eId, rIdx, checked) {
-      if (!examAnswers.essayChecks[eId]) examAnswers.essayChecks[eId] = {};
-      examAnswers.essayChecks[eId][rIdx] = checked;
-      updateExamEssayScoreLive();
+    function updateExamEssay(eId, idx, val) {
+      if (examSubmitted) {
+        return;
+      }
+      if (!examAnswers.essay[eId]) {
+        examAnswers.essay[eId] = {};
+      }
+      examAnswers.essay[eId][idx] = val;
     }
 
-    function parseNum(v) {
-      const s = String(v || '').trim().replace(',', '.');
-      if (s === '') return NaN;
-      return Number(s);
-    }
-
-    function calcExamScores() {
-      // Phần I: 16 câu x 0,25 = 4,0đ
-      let s1 = 0, c1 = 0;
-      currentExam.p1.forEach(q => {
-        if (examAnswers.mcq[q.id] === q.ans) { c1++; s1 += 0.25; }
+    function computeExamScore() {
+      let s1 = 0;
+      let c1 = 0;
+      (currentExam.p1 || []).forEach(q => {
+        if (examAnswers.mcq[q.id] === q.ans) {
+          s1 += 0.25;
+          c1 += 1;
+        }
       });
 
-      // Phần II: 2 câu, thang điểm 0,1 - 0,25 - 0,5 - 1,0
-      const tfScale = [0, 0.1, 0.25, 0.5, 1.0];
-      let s2 = 0, c2 = 0;
-      currentExam.p2.forEach(q => {
-        let rightInQ = 0;
-        q.items.forEach(it => {
-          if (examAnswers.tf[`${q.id}_${it.key}`] === it.ans) rightInQ++;
+      const tfPoints = [0, 0.1, 0.25, 0.5, 1.0];
+      let s2 = 0;
+      let c2 = 0;
+      (currentExam.p2 || []).forEach(q => {
+        let right = 0;
+        (q.items || []).forEach(it => {
+          if (examAnswers.tf[`${q.id}_${it.key}`] === it.ans) {
+            right += 1;
+            c2 += 1;
+          }
         });
-        c2 += rightInQ;
-        s2 += tfScale[rightInQ];
+        s2 += tfPoints[right] || 0;
       });
 
-      // Phần III: 4 câu x 0,25 = 1,0đ
-      let s3 = 0, c3 = 0;
-      currentExam.p3.forEach(q => {
+      let s3 = 0;
+      let c3 = 0;
+      (currentExam.p3 || []).forEach(q => {
         const val = parseNum(examAnswers.short[q.id]);
-        const tol = q.tol || 0.05;
-        if (!isNaN(val) && Math.abs(val - q.ans) <= tol) { c3++; s3 += 0.25; }
+        if (!isNaN(val) && Math.abs(val - q.ans) <= (q.tol || 0.05)) {
+          s3 += 0.25;
+          c3 += 1;
+        }
       });
 
-      // Phần IV: 4 bài x 0,75 = 3,0đ (mỗi ý rubric tỉ lệ đều trong 0,75đ)
       let s4 = 0;
-      currentExam.p4.forEach(e => {
-        const checks = examAnswers.essayChecks[e.id] || {};
-        const totalItems = (e.rubric || []).length || 1;
-        const checkedCount = Object.values(checks).filter(Boolean).length;
-        s4 += (checkedCount / totalItems) * 0.75;
+      let c4 = 0;
+      let total4 = 0;
+      (currentExam.p4 || []).forEach(e => {
+        const u = examAnswers.essay[e.id] || {};
+        if (e.mode === 'cloze' && Array.isArray(e.blanks) && e.blanks.length > 0) {
+          total4 += e.blanks.length;
+          let right = 0;
+          e.blanks.forEach((ans, i) => {
+            if (String(u[i] || '').trim().toLowerCase() === String(ans).trim().toLowerCase()) {
+              right += 1;
+            }
+          });
+          c4 += right;
+          s4 += (right / e.blanks.length) * 0.75;
+        } else if (Array.isArray(e.steps) && e.steps.length > 0) {
+          total4 += e.steps.length;
+          let right = 0;
+          e.steps.forEach((st, i) => {
+            const val = parseNum(u[i]);
+            if (!isNaN(val) && Math.abs(val - st.ans) <= (st.tol || 0.05)) {
+              right += 1;
+            }
+          });
+          c4 += right;
+          s4 += (right / e.steps.length) * 0.75;
+        }
       });
 
+      s1 = Math.round(s1 * 100) / 100;
+      s2 = Math.round(s2 * 100) / 100;
+      s3 = Math.round(s3 * 100) / 100;
+      s4 = Math.round(s4 * 100) / 100;
       const total = Math.round((s1 + s2 + s3 + s4) * 100) / 100;
-      return { s1, c1, s2, c2, s3, c3, s4: Math.round(s4 * 100) / 100, total };
-    }
-
-    function updateExamEssayScoreLive() {
-      if (!examSubmitted) return;
-      const sc = calcExamScores();
-      const totalEl = document.getElementById('exam-total-score');
-      const s4El = document.getElementById('exam-s4-score');
-      if (totalEl) totalEl.textContent = sc.total.toFixed(2).replace('.', ',');
-      if (s4El) s4El.textContent = sc.s4.toFixed(2).replace('.', ',');
+      return { s1: s1, c1: c1, s2: s2, c2: c2, s3: s3, c3: c3, s4: s4, c4: c4, total4: total4, total: total };
     }
 
     function confirmSubmitMockExam() {
-      showModal('📨', 'Nộp bài thi thử?', 'Sau khi nộp, đồng hồ sẽ dừng và hệ thống sẽ chấm điểm kèm đáp án chi tiết 4 phần.', [
+      showModal('📨', 'Nộp bài thi thử?', 'Sau khi nộp, đồng hồ sẽ dừng và hệ thống sẽ TỰ ĐỘNG chấm điểm cả 4 phần kèm đáp án chi tiết.', [
         { text: 'Làm tiếp', cls: 'px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm' },
-        { text: 'Nộp bài ngay', cls: 'btn-3d px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold text-sm', onClick: () => submitMockExam(false) }
+        {
+          text: 'Nộp bài ngay',
+          cls: 'btn-3d px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold text-sm',
+          onClick: function () {
+            submitMockExam(false);
+          }
+        }
       ]);
     }
 
@@ -1798,18 +2399,18 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function renderMockExam(autoTimeUp = false) {
+    function renderMockExam(autoTimeUp) {
       const ex = currentExam;
       const letters = ['A', 'B', 'C', 'D'];
-      const sc = examSubmitted ? calcExamScores() : null;
+      const sc = examSubmitted ? computeExamScore() : null;
 
       const resultBanner = examSubmitted ? `
         <div class="bg-gradient-to-br from-emerald-600 to-teal-600 text-white rounded-3xl p-6 shadow-xl space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-100">${autoTimeUp ? '⏰ Hết giờ làm bài!' : '🎉 Đã hoàn thành đề thi thử'} · Mã đề ${ex.code}</div>
-              <h2 class="text-2xl sm:text-3xl font-black mt-1">Tổng điểm: <span id="exam-total-score">${sc.total.toFixed(2).replace('.', ',')}</span> / 10</h2>
-              <p class="text-xs text-emerald-100 mt-1">Em hãy tự tick vào các ý Rubric ở Phần IV bên dưới để cộng đủ điểm Tự luận (3,0đ) nhé!</p>
+              <h2 class="text-2xl sm:text-3xl font-black mt-1">Tổng điểm: ${sc.total.toFixed(2).replace('.', ',')} / 10</h2>
+              <p class="text-xs text-emerald-100 mt-1">Hệ thống đã tự động chấm điểm cả 4 phần! Em xem lại đáp án chi tiết bên dưới nhé.</p>
             </div>
             <div class="flex flex-wrap gap-2">
               <button onclick="startMockExam()" class="btn-3d px-4 py-2.5 rounded-xl bg-white text-emerald-700 font-extrabold text-xs">🔄 Tạo đề mới</button>
@@ -1820,14 +2421,13 @@
             <div class="bg-white/15 rounded-2xl p-2.5"><div class="text-[11px] font-bold">Phần I (TN)</div><div class="text-lg font-black">${sc.s1.toFixed(2).replace('.', ',')} / 4</div><div class="text-[10px]">${sc.c1}/16 câu</div></div>
             <div class="bg-white/15 rounded-2xl p-2.5"><div class="text-[11px] font-bold">Phần II (Đ/S)</div><div class="text-lg font-black">${sc.s2.toFixed(2).replace('.', ',')} / 2</div><div class="text-[10px]">${sc.c2}/8 ý</div></div>
             <div class="bg-white/15 rounded-2xl p-2.5"><div class="text-[11px] font-bold">Phần III (TLN)</div><div class="text-lg font-black">${sc.s3.toFixed(2).replace('.', ',')} / 1</div><div class="text-[10px]">${sc.c3}/4 câu</div></div>
-            <div class="bg-white/15 rounded-2xl p-2.5"><div class="text-[11px] font-bold">Phần IV (TL)</div><div class="text-lg font-black"><span id="exam-s4-score">${sc.s4.toFixed(2).replace('.', ',')}</span> / 3</div><div class="text-[10px]">Tự chấm</div></div>
+            <div class="bg-white/15 rounded-2xl p-2.5"><div class="text-[11px] font-bold">Phần IV (TL)</div><div class="text-lg font-black">${sc.s4.toFixed(2).replace('.', ',')} / 3</div><div class="text-[10px]">${sc.c4}/${sc.total4} ý</div></div>
           </div>
         </div>
       ` : '';
 
       document.getElementById('app').innerHTML = `
         <div class="animate-pop space-y-6">
-          <!-- Thanh công cụ cố định của đề thi -->
           <div class="sticky top-[68px] z-30 bg-white/95 backdrop-blur rounded-2xl p-3 sm:px-5 border border-indigo-200 shadow-md flex items-center justify-between gap-2 flex-wrap">
             <div class="flex items-center gap-3">
               <button onclick="stopExamTimer(); goHome()" class="text-xs font-extrabold text-slate-500 hover:text-indigo-600">← Thoát</button>
@@ -1835,7 +2435,8 @@
             </div>
             <div class="flex items-center gap-3">
               <div class="flex items-center gap-1.5 font-mono text-base sm:text-lg font-black text-slate-900 bg-slate-100 px-3 py-1 rounded-xl">
-                <span>⏱️</span> <span id="exam-timer">${formatExamTime(Math.max(0, examSecondsLeft))}</span>
+                <span>⏱️</span>
+                <span id="exam-timer">${formatExamTime(Math.max(0, examSecondsLeft))}</span>
               </div>
               ${examSubmitted
                 ? `<button onclick="startMockExam()" class="btn-3d px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">🔄 Đề mới</button>`
@@ -1846,7 +2447,6 @@
 
           ${resultBanner}
 
-          <!-- PHẦN I -->
           <section class="space-y-3">
             <h3 class="text-lg font-black text-indigo-900">PHẦN I. Trắc nghiệm nhiều lựa chọn (16 câu – 4,0 điểm)</h3>
             ${ex.p1.map((q, qi) => {
@@ -1862,9 +2462,13 @@
                     ${q.opts.map((opt, oi) => {
                       let cls = 'text-left px-3.5 py-2.5 rounded-xl border-2 text-xs sm:text-sm transition ';
                       if (examSubmitted) {
-                        if (oi === q.ans) cls += 'border-emerald-500 bg-emerald-50 text-emerald-900 font-bold';
-                        else if (oi === userAns && userAns !== q.ans) cls += 'border-rose-500 bg-rose-50 text-rose-800 font-bold';
-                        else cls += 'border-slate-100 bg-slate-50 text-slate-500';
+                        if (oi === q.ans) {
+                          cls += 'border-emerald-500 bg-emerald-50 text-emerald-900 font-bold';
+                        } else if (oi === userAns && userAns !== q.ans) {
+                          cls += 'border-rose-500 bg-rose-50 text-rose-800 font-bold';
+                        } else {
+                          cls += 'border-slate-100 bg-slate-50 text-slate-500';
+                        }
                       } else {
                         cls += userAns === oi
                           ? 'border-indigo-600 bg-indigo-50 text-indigo-900 font-bold'
@@ -1879,7 +2483,6 @@
             }).join('')}
           </section>
 
-          <!-- PHẦN II -->
           <section class="space-y-3">
             <h3 class="text-lg font-black text-violet-900">PHẦN II. Trắc nghiệm Đúng / Sai (2 câu, 8 ý – 2,0 điểm)</h3>
             ${ex.p2.map((q, qi) => `
@@ -1909,7 +2512,6 @@
             `).join('')}
           </section>
 
-          <!-- PHẦN III -->
           <section class="space-y-3">
             <h3 class="text-lg font-black text-emerald-900">PHẦN III. Trả lời ngắn (4 câu – 1,0 điểm)</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -1924,39 +2526,73 @@
                       <input type="text" value="${uv}" ${examSubmitted ? 'disabled' : ''} oninput="updateExamShort('${q.id}', this.value)" placeholder="Nhập số..." class="w-36 px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none text-sm font-bold" />
                       <span class="text-xs font-extrabold text-slate-500">${q.unit}</span>
                     </div>
-                    ${examSubmitted ? `<div class="text-xs p-2.5 rounded-xl ${ok ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'}">Đáp án đúng: <strong>${String(q.ans).replace('.', ',')} ${q.unit}</strong> · ${q.exp}</div>` : ''}
+                    ${examSubmitted ? `<div class="text-xs p-2.5 rounded-xl ${ok ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'}">Đáp án đúng: <strong>${fmtNum(q.ans)} ${q.unit}</strong> · ${q.exp}</div>` : ''}
                   </div>
                 `;
               }).join('')}
             </div>
           </section>
 
-          <!-- PHẦN IV -->
           <section class="space-y-3">
-            <h3 class="text-lg font-black text-fuchsia-900">PHẦN IV. Tự luận (4 câu – 3,0 điểm · 0,75đ/bài)</h3>
-            ${ex.p4.map((e, ei) => `
-              <div class="bg-white rounded-2xl p-4 sm:p-5 border border-fuchsia-200 shadow-sm space-y-3">
-                <div class="flex items-center justify-between gap-2 flex-wrap">
-                  <div class="font-extrabold text-sm text-fuchsia-800">Bài ${ei + 1}: ${e.title}</div>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-fuchsia-50 text-fuchsia-700">${e.formName}</span>
+            <h3 class="text-lg font-black text-fuchsia-900">PHẦN IV. Tự luận (4 câu – 3,0 điểm · 0,75đ/bài · Tự chấm tự động)</h3>
+            ${ex.p4.map((e, ei) => {
+              const u = examAnswers.essay[e.id] || {};
+              let inputHtml = '';
+              if (e.mode === 'cloze' && Array.isArray(e.blanks)) {
+                const tpl = e.template.replace(/\{(\d+)\}/g, function (_, idx) {
+                  const val = String(u[idx] || '').replace(/"/g, '&quot;');
+                  const ok = examSubmitted && val.trim().toLowerCase() === String(e.blanks[idx]).trim().toLowerCase();
+                  const cls = examSubmitted
+                    ? (ok ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-rose-500 bg-rose-50 text-rose-900')
+                    : 'border-fuchsia-300 bg-fuchsia-50/40 text-fuchsia-900 focus:border-fuchsia-600';
+                  return `<input type="text" value="${val}" ${examSubmitted ? 'disabled' : ''} oninput="updateExamEssay('${e.id}', ${idx}, this.value)" placeholder="từ khóa..." class="mx-1 px-2 py-1 w-28 rounded-lg border-2 font-bold text-xs focus:outline-none ${cls}" />`;
+                });
+                inputHtml = `
+                  <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm leading-relaxed">${tpl}</div>
+                  <div class="flex flex-wrap gap-1.5 items-center text-[11px]">
+                    <span class="font-bold text-slate-500">Kho từ gợi ý:</span>
+                    ${e.bank.map(w => `<span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 font-semibold text-slate-700">${w}</span>`).join('')}
+                  </div>
+                `;
+              } else if (Array.isArray(e.steps)) {
+                inputHtml = `
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    ${e.steps.map((st, si) => {
+                      const rawVal = u[si] !== undefined ? String(u[si]) : '';
+                      const numVal = parseNum(rawVal);
+                      const ok = examSubmitted && !isNaN(numVal) && Math.abs(numVal - st.ans) <= (st.tol || 0.05);
+                      return `
+                        <div class="p-3 rounded-xl border ${examSubmitted ? (ok ? 'border-emerald-400 bg-emerald-50/60' : 'border-rose-400 bg-rose-50/60') : 'border-slate-200 bg-slate-50/60'} space-y-1.5">
+                          <div class="text-xs font-bold text-slate-800">${st.label}</div>
+                          <div class="flex items-center gap-2">
+                            <input type="text" value="${rawVal.replace(/"/g, '&quot;')}" ${examSubmitted ? 'disabled' : ''} oninput="updateExamEssay('${e.id}', ${si}, this.value)" placeholder="Nhập số..." class="w-28 px-2.5 py-1.5 rounded-lg border-2 border-slate-200 bg-white focus:border-fuchsia-500 focus:outline-none text-xs font-bold" />
+                            <span class="text-xs font-extrabold text-slate-500">${st.unit}</span>
+                            ${examSubmitted ? `<span class="text-[11px] font-black ${ok ? 'text-emerald-700' : 'text-rose-700'}">${ok ? '✓' : '✗ (' + fmtNum(st.ans) + ')'}</span>` : ''}
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                `;
+              }
+              return `
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-fuchsia-200 shadow-sm space-y-3">
+                  <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div class="font-extrabold text-sm text-fuchsia-800">Bài ${ei + 1}: ${e.title}</div>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-fuchsia-50 text-fuchsia-700">${e.formName}</span>
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed">${e.prompt}</p>
+                  ${e.extraHtml || ''}
+                  ${inputHtml}
+                  ${examSubmitted ? `
+                    <div class="p-3 rounded-xl bg-fuchsia-50 border border-fuchsia-200 text-xs sm:text-sm text-slate-800 space-y-1">
+                      <div><strong>Đáp án mẫu:</strong> ${e.sample}</div>
+                      <div class="text-[11px] text-slate-600"><strong>Rubric đối chiếu:</strong> ${(e.rubric || []).join(' · ')}</div>
+                    </div>
+                  ` : ''}
                 </div>
-                <p class="text-xs sm:text-sm text-slate-700">${e.prompt}</p>
-                ${examSubmitted ? `
-                  <div class="p-3 rounded-xl bg-fuchsia-50 border border-fuchsia-200 text-xs sm:text-sm text-slate-800">
-                    <strong>Đáp án mẫu:</strong> ${e.sample}
-                  </div>
-                  <div class="space-y-1.5">
-                    <div class="text-xs font-extrabold text-slate-600">Tự chấm Rubric (tick các ý em làm đúng):</div>
-                    ${(e.rubric || []).map((r, ri) => `
-                      <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-                        <input type="checkbox" ${examAnswers.essayChecks[e.id]?.[ri] ? 'checked' : ''} onchange="toggleExamRubric('${e.id}', ${ri}, this.checked)" class="w-4 h-4 accent-fuchsia-600 rounded" />
-                        <span>${r}</span>
-                      </label>
-                    `).join('')}
-                  </div>
-                ` : `<div class="text-xs text-slate-400 italic">Em làm ra giấy nháp / vở. Sau khi bấm <strong>Nộp bài</strong>, đáp án mẫu và Rubric tự chấm sẽ mở ra.</div>`}
-              </div>
-            `).join('')}
+              `;
+            }).join('')}
           </section>
 
           ${!examSubmitted ? `
@@ -1972,8 +2608,11 @@
     }
 
     // Khởi chạy ứng dụng
-    window.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('sound-btn').textContent = soundEnabled ? '🔊' : '🔇';
+    window.addEventListener('DOMContentLoaded', function () {
+      const sBtn = document.getElementById('sound-btn');
+      if (sBtn) {
+        sBtn.textContent = soundEnabled ? '🔊' : '🔇';
+      }
       updateHeader();
       goHome();
     });
